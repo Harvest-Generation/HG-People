@@ -82,7 +82,15 @@ test('submission validation drops unknown and hidden fields and keeps core field
   if (!result.ok) return;
   assert.equal(result.data.core.first_name, 'Jo');
   assert.equal(result.data.core.email, 'jo@example.com');
-  assert.deepEqual(Object.keys(result.data.answers).sort(), ['availability', 'follow_up_consent', 'preferred_ministry']);
+  assert.equal(seed.definition.fields.some((field) => field.id === 'availability'), false);
+  assert.deepEqual(Object.keys(result.data.answers).sort(), ['follow_up_consent', 'preferred_ministry']);
+});
+
+test('new Christian contact preference can be omitted or cleared', () => {
+  const seed = defaultFormSeeds().find((s) => s.slug === 'became-a-christian')!;
+  const values = { first_name: 'A', last_name: 'B', email: 'a@example.com', follow_up_consent: true };
+  assert.equal(validateSubmission(seed.definition, {}, values).ok, true);
+  assert.equal(validateSubmission(seed.definition, {}, { ...values, contact_method: '' }).ok, true);
 });
 
 test('submission validation enforces required, options and consent', () => {
