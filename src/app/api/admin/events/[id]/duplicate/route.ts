@@ -51,6 +51,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     delete eventPayload.display_id;
     delete eventPayload.created_at;
     delete eventPayload.updated_at;
+    delete eventPayload.series_id;
+    delete eventPayload.recurrence;
     eventPayload.slug = newSlug;
     eventPayload.name = `${original.name} (Copy)`;
     eventPayload.status = 'draft';

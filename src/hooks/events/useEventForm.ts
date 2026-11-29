@@ -1,16 +1,19 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { toast } from 'sonner';
 import { Event } from '@/lib/types';
+import { recurrenceSchema } from '@/lib/events/recurrence';
 
 export const eventSchema = z.object({
   name: z.string().min(1, 'Event name is required'),
   slug: z.string().min(1, 'Slug is required'),
   description: z.string().optional(),
-  location: z.string().optional(),
+  location: z.string().max(255).optional(),
+  room_id: z.uuid().nullable().optional(),
+  recurrence: recurrenceSchema.nullable().optional(),
   start_at: z.string().min(1, 'Start date/time is required'),
   end_at: z.string().optional(),
   capacity: z.number().nullable().optional(),
@@ -37,6 +40,7 @@ function slugify(text: string) {
 export function useEventForm(event?: Event) {
   const router = useRouter();
   const isEdit = !!event;
+  const seriesRequest = useRef<{ fingerprint: string; id: string } | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [coverUrl, setCoverUrl] = useState(event?.cover_image_url || null);
@@ -60,6 +64,7 @@ export function useEventForm(event?: Event) {
       slug: event?.slug || '',
       description: event?.description || '',
       location: event?.location || '',
+      room_id: event?.room_id ?? undefined,
       start_at: formatDatetimeForInput(event?.start_at) || '',
       end_at: formatDatetimeForInput(event?.end_at) || '',
       capacity: event?.capacity || null,
@@ -131,13 +136,21 @@ export function useEventForm(event?: Event) {
         target_workflow_id: data.target_workflow_id === 'none' ? null : data.target_workflow_id || null,
       };
 
+      const fingerprint = !isEdit && data.recurrence ? JSON.stringify(payload) : null;
+      if (fingerprint && seriesRequest.current?.fingerprint !== fingerprint) {
+        seriesRequest.current = { fingerprint, id: crypto.randomUUID() };
+      }
+
       const url = isEdit ? `/api/admin/events/${event.id}` : '/api/admin/events';
       const method = isEdit ? 'PATCH' : 'POST';
 
       const res = await fetch(url, {
         method,
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          ...payload,
+          ...(fingerprint && { series_request_id: seriesRequest.current?.id }),
+        }),
       });
 
       if (!res.ok) {

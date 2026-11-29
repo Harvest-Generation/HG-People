@@ -311,6 +311,9 @@ export type RegistrationStatus = 'pending_review' | 'approved' | 'rejected';
 
 export interface Event {
   calendar_published?: boolean | null;
+  room_id?: string | null;
+  series_id?: string | null;
+  recurrence?: import('@/lib/events/recurrence').EventRecurrence | null;
   id: string;
   display_id: string;
   church_id: string;

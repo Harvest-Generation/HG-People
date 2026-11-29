@@ -11,14 +11,18 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Upload, Loader2, Image as ImageIcon, QrCode, AlertCircle } from 'lucide-react';
 import { renderSafeMarkdown } from '@/lib/safe-markdown';
+import Link from 'next/link';
+import type { EventRoom } from '@/lib/events/scheduling.server';
+import { EventRecurrenceFields, eventSelectClass } from './EventRecurrenceFields';
 import { useEventForm } from '@/hooks/events/useEventForm';
 
 interface EventFormProps {
   event?: Event;
+  rooms: EventRoom[];
   workflows?: { id: string; name: string }[];
 }
 
-export function EventForm({ event, workflows }: EventFormProps) {
+export function EventForm({ event, rooms, workflows }: EventFormProps) {
   const {
     form,
     isEdit,
@@ -35,6 +39,8 @@ export function EventForm({ event, workflows }: EventFormProps) {
   const watchDescription = watch('description');
   const watchPrice = watch('price');
   const status = watch('status');
+  const roomId = watch('room_id');
+  const selectableRooms = rooms.filter((room) => room.active || room.id === roomId);
 
   return (
     <div className="space-y-5 [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-xl">
@@ -95,8 +101,28 @@ export function EventForm({ event, workflows }: EventFormProps) {
 
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
-                <label className="text-sm font-medium mb-1 block">Location</label>
-                <Input {...register('location')} className="rounded-xl" placeholder="e.g. Main Hall or Zoom Link" />
+                <div className="mb-1 flex items-center justify-between gap-2 text-sm">
+                  <label htmlFor="event-location" className="font-medium">Location</label>
+                  <Link href="/church-office/events/rooms" className="text-primary underline">Manage rooms</Link>
+                </div>
+                <Controller control={control} name="room_id" render={({ field }) => (
+                  <select id="event-location" className={eventSelectClass} value={field.value ?? ''}
+                    onChange={(event) => {
+                      const room = selectableRooms.find((item) => item.id === event.target.value);
+                      field.onChange(room?.id ?? null);
+                      form.setValue('location', room?.name ?? '', { shouldDirty: true });
+                    }}>
+                    <option value="">Other location (offsite or online)</option>
+                    {selectableRooms.map((room) => (
+                      <option key={room.id} value={room.id}>{room.name}{!room.active ? ' (archived)' : ''}</option>
+                    ))}
+                  </select>
+                )} />
+                {!roomId && (
+                  <Input aria-label="Venue, address, or online link" {...register('location')} className="mt-2 rounded-xl"
+                    placeholder="Venue, address, or online link" />
+                )}
+                {errors.location && <p className="text-xs text-destructive">{errors.location.message}</p>}
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -110,6 +136,11 @@ export function EventForm({ event, workflows }: EventFormProps) {
                 </div>
               </div>
             </div>
+            <Controller control={control} name="recurrence" render={({ field }) => (
+              <EventRecurrenceFields rule={field.value} existingRule={event?.recurrence}
+                start={watch('start_at')} onChange={field.onChange}
+                error={errors.recurrence?.weekdays?.message ?? errors.recurrence?.interval?.message ?? errors.recurrence?.lastStart?.message} />
+            )} />
           </div>
         </CardContent>
       </Card>

@@ -1,9 +1,11 @@
-import { createClient } from '@/lib/supabase/server';
+import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import {
   adminApiError,
+  ApiRequestError,
   requireTenantContext,
 } from '@/lib/tenant-context';
+import { buildEventSeries, resolveEventRoom } from '@/lib/events/scheduling.server';
 import { recordAuditLog } from '@/lib/audit-log';
 
 export async function GET(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -33,6 +35,26 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
     const { id } = await params;
     const body = await request.json();
+    const recurrence = body.recurrence;
+    delete body.recurrence;
+    delete body.series_id;
+    if (recurrence || body.room_id) {
+      const { data: current, error } = await supabase.from('events')
+        .select('room_id, series_id, slug, start_at, end_at').eq('id', id).eq('church_id', churchId).maybeSingle();
+      if (error) throw error;
+      if (!current) throw new ApiRequestError('Event not found.', 404);
+      if (recurrence && current.series_id) throw new ApiRequestError('This event already belongs to a series.', 409);
+      const roomId = 'room_id' in body ? body.room_id : current.room_id;
+      if (roomId != null) {
+        const room = await resolveEventRoom(churchId, roomId, recurrence ? undefined : current.room_id);
+        body.location = room?.name;
+      }
+      if (recurrence) {
+        body.slug ??= current.slug;
+        body.start_at ??= current.start_at;
+        if (!('end_at' in body)) body.end_at = current.end_at;
+      }
+    }
 
     // Check slug uniqueness if slug changed
     if (body.slug) {
@@ -43,14 +65,15 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     delete body.church_id;
-    const { data, error } = await supabase
-      .from('events')
-      .update(body)
-      .eq('id', id)
-      .eq('church_id', churchId)
-      .select()
-      .single();
-
+    const series = recurrence ? buildEventSeries(recurrence, body) : null;
+    const { data, error } = series
+      ? await createServiceClient().rpc('repeat_existing_event', {
+        p_church_id: churchId, p_event_id: id,
+        p_changes: { ...body, series_id: series.seriesId, recurrence: series.rule },
+        p_occurrences: series.occurrences.slice(1),
+      })
+      : await supabase.from('events').update(body).eq('id', id).eq('church_id', churchId).select().single();
+    if (series && error?.code === '23505') throw new ApiRequestError('The event already belongs to a series or has a conflicting event URL.', 409);
     if (error) throw error;
     await recordAuditLog({
       churchId,
@@ -62,6 +85,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         name: data.name,
         status: data.status,
         changed_fields: Object.keys(body),
+        ...(series && { occurrence_count: series.occurrences.length }),
       },
       request,
     });

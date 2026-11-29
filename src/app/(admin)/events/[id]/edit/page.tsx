@@ -1,5 +1,6 @@
 import { createServiceClient } from '@/lib/supabase/server';
 import { Topbar } from '@/components/layout/Topbar';
+import { listEventRooms } from '@/lib/events/scheduling.server';
 import { EventForm } from '@/components/events/EventForm';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -56,12 +57,15 @@ export default async function EditEventPage({ params, searchParams }: {
     .eq('event_id', event.id)
     .eq('church_id', churchId);
 
-  const { data: workflows } = await supabase
+  const [{ data: workflows }, rooms] = await Promise.all([
+    supabase
     .from('workflows')
     .select('id, name')
     .eq('church_id', churchId)
     .eq('is_active', true)
-    .order('name');
+    .order('name'),
+    listEventRooms(churchId),
+  ]);
 
   const hasRegistrations = (count || 0) > 0;
   
@@ -118,7 +122,7 @@ export default async function EditEventPage({ params, searchParams }: {
       </Topbar>
 
       <div className="mx-auto max-w-6xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <EventForm event={event as Event} workflows={workflows || undefined} />
+        <EventForm rooms={rooms} event={event as Event} workflows={workflows || undefined} />
       </div>
     </>
   );

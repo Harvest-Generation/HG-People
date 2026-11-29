@@ -1,4 +1,5 @@
 import { Topbar } from '@/components/layout/Topbar';
+import { listEventRooms } from '@/lib/events/scheduling.server';
 import { EventForm } from '@/components/events/EventForm';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
@@ -14,12 +15,15 @@ export default async function NewEventPage() {
   const { churchId } = await requireTenantContext({ requireManager: true });
   const supabase = createServiceClient();
 
-  const { data: workflows } = await supabase
+  const [{ data: workflows }, rooms] = await Promise.all([
+    supabase
     .from('workflows')
     .select('id, name')
     .eq('church_id', churchId)
     .eq('is_active', true)
-    .order('name');
+    .order('name'),
+    listEventRooms(churchId),
+  ]);
 
   return (
     <>
@@ -32,7 +36,7 @@ export default async function NewEventPage() {
       </Topbar>
 
       <div className="mx-auto max-w-6xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <EventForm workflows={workflows || undefined} />
+        <EventForm rooms={rooms} workflows={workflows || undefined} />
       </div>
     </>
   );
