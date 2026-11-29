@@ -3,24 +3,18 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { EmptyState, PageHeader, PanelHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { createClient } from '@/lib/supabase/server';
+import { MonthCalendar } from './MonthCalendar';
 import { requireTenantContext, TenantContextError } from '@/lib/tenant-context';
 
 export const metadata = { title: 'Church Office | HarvestGen' };
 
 const calendarPath = '/church-office/events';
 const timeZone = 'Asia/Kuala_Lumpur';
-const monthParts = new Intl.DateTimeFormat('en-MY', { year: 'numeric', month: '2-digit', timeZone });
+const localDate = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone });
 const monthLabel = new Intl.DateTimeFormat('en-MY', { month: 'long', year: 'numeric', timeZone });
 const eventTime = new Intl.DateTimeFormat('en-MY', {
   weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone,
 });
-
-function currentMonth() {
-  const parts = monthParts.formatToParts(new Date());
-  const year = parts.find((part) => part.type === 'year')?.value;
-  const month = parts.find((part) => part.type === 'month')?.value;
-  return year + '-' + month;
-}
 
 function shiftMonth(month: string, offset: number) {
   const date = new Date(month + '-01T00:00:00Z');
@@ -32,7 +26,7 @@ function isSupportedMonth(month: string) {
   return /^[1-9][0-9]{3}-(0[1-9]|1[0-2])$/.test(month) && month < '9999-12';
 }
 
-function calendarHref(month: string, view: 'private' | 'public') {
+function calendarHref(month: string, view: 'private' | 'public' | 'list') {
   return calendarPath + '?' + new URLSearchParams({ month, view }).toString();
 }
 
@@ -47,9 +41,10 @@ export default async function ChurchOfficeEventsPage({
   });
 
   const params = await searchParams;
-  const view = params.view === 'public' ? 'public' : 'private';
+  const view = params.view === 'public' || params.view === 'list' ? params.view : 'private';
+  const today = localDate.format(new Date());
   const month = typeof params.month === 'string' && isSupportedMonth(params.month)
-    ? params.month : currentMonth();
+    ? params.month : today.slice(0, 7);
   const previousMonth = shiftMonth(month, -1);
   const nextMonth = shiftMonth(month, 1);
   // Kuala Lumpur is UTC+08:00 for the church's scheduling dates.
@@ -88,10 +83,14 @@ export default async function ChurchOfficeEventsPage({
         <Link href={calendarHref(month, 'public')} aria-current={view === 'public' ? 'page' : undefined}>
           Public Calendar
         </Link>
+        <Link href={calendarHref(month, 'list')} aria-current={view === 'list' ? 'page' : undefined}>
+          List
+        </Link>
       </nav>
       <section className="workspace-panel">
         <PanelHeader
           title={monthLabel.format(start)}
+          description="Kuala Lumpur time"
           action={
             <nav aria-label="Calendar month" className="workspace-actions">
               {isSupportedMonth(previousMonth) && (
@@ -103,10 +102,12 @@ export default async function ChurchOfficeEventsPage({
             </nav>
           }
         />
-        {events.length === 0 ? (
+        {view !== 'list' ? (
+          <MonthCalendar month={month} today={today} events={events} />
+        ) : events.length === 0 ? (
           <EmptyState
             title="No events this month"
-            description={view === 'public' ? 'Published events will appear here.' : 'Scheduled events will appear here.'}
+            description="Scheduled events will appear here."
           />
         ) : (
           <ul className="divide-y px-5" aria-label="Calendar events">
