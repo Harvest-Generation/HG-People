@@ -85,8 +85,8 @@ Each form has a live `definition` and an optional `draft_definition`. Saving wri
 copies it live and bumps `definition_version` (optimistic check). Each submission records the version it used.
 Rules enforced on save: only the nine field types; unique ids; core fields (`first_name`, `last_name`,
 `email`, `phone`, `birthdate`, `gender`) keep fixed types; first/last name stay visible and required; an email or
-phone field stays visible. Connect Groups use `optionsSource: "lists"`, which offers this church's **static
-People lists** (create one list per group). No hardcoded HG1–HG10.
+phone field stays visible. The standard baptism form offers HG 1 through HG 9 and HG Teens as editable
+inline choices. Dropdowns configured with `optionsSource: "lists"` offer the church's static People lists.
 
 ## Submission processing
 
@@ -118,7 +118,7 @@ npm run verify                                      # full gate, includes all of
 ```
 
 Troubleshooting: `/link` 404 → `HG_LINK_CHURCH_SLUG` unset or wrong. A card 400s on publish → its form is missing
-or inactive for that church. Connect Group dropdown empty → no static lists exist.
+or inactive for that church. For an empty list-backed dropdown, check that the church has static lists.
 
 ## Migration verification
 

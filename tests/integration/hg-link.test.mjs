@@ -191,7 +191,7 @@ test('form builder: draft is private until published; invalid definitions are re
 const submitPath = () => `/api/public/connect-forms/${churches.a.slug}/serve/submit`;
 const goodValues = (email) => ({
   first_name: 'Jo', last_name: 'Lee', email, phone: '012-345 6789', served_before: 'yes',
-  preferred_ministry: 'worship', availability: ['sunday_mornings'], follow_up_consent: true,
+  preferred_ministry: 'worship',
 });
 const ip = () => ({ 'x-forwarded-for': `203.0.113.${Math.floor(Math.random() * 200) + 1}` });
 
@@ -208,6 +208,7 @@ test('submission stores answers, matches the person, and is idempotent', async (
   const { data: rows } = await admin.from('connect_form_submissions').select('id, answers, form_version, follow_up_status').eq('church_id', churches.a.id).eq('idempotency_key', key);
   assert.equal(rows.length, 1);
   assert.equal(rows[0].answers.preferred_ministry, 'worship');
+  assert.equal(rows[0].answers.follow_up_consent, false);
   assert.equal(rows[0].follow_up_status, 'new');
   assert.ok(!('first_name' in rows[0].answers), 'core profile fields are not duplicated into answers');
   const { count } = await admin.from('people').select('id', { count: 'exact', head: true }).eq('church_id', churches.a.id).eq('email', email);
@@ -233,9 +234,6 @@ test('submission does not overwrite populated staff-maintained profile data', as
 test('public submission validation rejects bad answers, unknown envelopes and cross-site posts', async () => {
   const email = `bad-${suffix}@test.com`;
   const headers = () => ({ 'Idempotency-Key': crypto.randomUUID(), ...ip() });
-  const badConsent = await api('POST', submitPath(), { body: { values: { ...goodValues(email), follow_up_consent: false } }, headers: headers() });
-  assert.equal(badConsent.status, 400);
-  assert.ok(badConsent.json.fields.follow_up_consent);
   const badOption = await api('POST', submitPath(), { body: { values: { ...goodValues(email), preferred_ministry: 'hacking' } }, headers: headers() });
   assert.equal(badOption.status, 400);
   assert.equal((await api('POST', submitPath(), { body: { first_name: 'x' }, headers: headers() })).status, 400);

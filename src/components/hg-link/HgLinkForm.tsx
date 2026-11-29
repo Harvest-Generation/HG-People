@@ -108,7 +108,9 @@ function FieldControl({ field, options, value, error, onChange }: {
   const id = `hg-field-${field.id}`;
   const describedBy = [field.helpText ? `${id}-help` : '', error ? `${id}-error` : ''].filter(Boolean).join(' ') || undefined;
   const choices = field.optionsSource === 'lists' ? options[field.id] ?? [] : field.options;
-  const requiredMark = field.required ? undefined : <span className="font-normal text-[#625a53]"> (optional)</span>;
+  const requiredMark = field.required
+    ? <span aria-hidden="true" className="text-[#b42318]"> *</span>
+    : <span className="font-normal text-[#625a53]"> (optional)</span>;
   const meta = (
     <>
       {field.helpText && <span id={`${id}-help`} className="mt-0.5 block text-sm font-normal text-[#625a53]">{field.helpText}</span>}
@@ -120,7 +122,7 @@ function FieldControl({ field, options, value, error, onChange }: {
     return (
       <div>
         <label className={cn(choiceClass, 'font-semibold')}>
-          <input id={id} type="checkbox" className={boxClass} checked={value === true} aria-invalid={Boolean(error)} aria-describedby={describedBy}
+          <input id={id} type="checkbox" className={boxClass} checked={value === true} required={field.required} aria-invalid={Boolean(error)} aria-describedby={describedBy}
             onChange={(e) => onChange(e.target.checked)} />
           <span>{field.label}{requiredMark}</span>
         </label>
@@ -133,7 +135,10 @@ function FieldControl({ field, options, value, error, onChange }: {
     const selected = Array.isArray(value) ? value : [];
     return (
       <fieldset aria-describedby={describedBy} className="min-w-0 rounded-md border border-[#8b7d72] px-3 py-2">
-        <legend className="px-1 font-semibold">{field.label}{requiredMark}</legend>
+        <legend className="px-1 font-semibold">
+          {field.label}{requiredMark}
+          {field.type === 'checkbox' && field.required && <span className="sr-only"> (required)</span>}
+        </legend>
         {choices.map((choice, index) => (
           <label key={choice.value} className={choiceClass}>
             <input
@@ -142,6 +147,9 @@ function FieldControl({ field, options, value, error, onChange }: {
               type={field.type}
               name={field.id}
               value={choice.value}
+              required={field.type === 'radio' && field.required}
+              aria-invalid={Boolean(error)}
+              aria-describedby={describedBy}
               checked={field.type === 'radio' ? value === choice.value : selected.includes(choice.value)}
               onChange={(e) => {
                 if (field.type === 'radio') onChange(choice.value);
@@ -151,13 +159,21 @@ function FieldControl({ field, options, value, error, onChange }: {
             {choice.label}
           </label>
         ))}
+        {field.type === 'radio' && !field.required && value && (
+          <button type="button" className="min-h-11 text-sm underline" onClick={() => {
+            onChange('');
+            document.getElementById(id)?.focus();
+          }}>
+            Clear selection
+          </button>
+        )}
         {meta}
       </fieldset>
     );
   }
 
   const label = <span className="font-semibold">{field.label}{requiredMark}</span>;
-  const common = { id, name: field.id, 'aria-invalid': Boolean(error), 'aria-describedby': describedBy, className: inputClass };
+  const common = { id, name: field.id, required: field.required, 'aria-invalid': Boolean(error), 'aria-describedby': describedBy, className: inputClass };
   const text = typeof value === 'string' ? value : '';
 
   return (
