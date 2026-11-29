@@ -21,6 +21,7 @@ const primaryNav = [
 ];
 
 const administrationNav = [
+  { label: 'Church Office', href: '/church-office', icon: CalendarDays },
   { label: 'Settings', href: '/settings', icon: Settings },
   { label: 'Developer', href: '/developer', icon: Code2 },
   { label: 'Platform', href: '/platform', icon: Network },
@@ -34,9 +35,11 @@ function SidebarContents({ account, collapsed = false, close }: {
   const pathname = usePathname();
   const router = useRouter();
   const { userEmail, role, isPlatformAdmin } = account;
-  const canAccessDeveloperTools = isPlatformAdmin || role === 'owner' || role === 'admin';
+  const canManageWorkspace = role === 'owner' || role === 'admin';
+  const canAccessDeveloperTools = isPlatformAdmin || canManageWorkspace;
   const adminNav = administrationNav.filter(({ href }) =>
-    href === '/platform' ? isPlatformAdmin : canAccessDeveloperTools);
+    href === '/church-office' ? canManageWorkspace :
+      href === '/platform' ? isPlatformAdmin : canAccessDeveloperTools);
 
   async function handleSignOut() {
     const { createBrowserClient } = await import('@supabase/ssr');
