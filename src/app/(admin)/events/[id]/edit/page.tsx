@@ -22,10 +22,20 @@ import { DeleteEventButton } from '@/components/events/DeleteEventButton';
 import { DuplicateEventButton } from '@/components/events/DuplicateEventButton';
 import { ShareEventButton } from '@/components/events/ShareEventButton';
 
-export default async function EditEventPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditEventPage({ params, searchParams }: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<{ from?: string | string[]; month?: string | string[]; view?: string | string[] }>;
+}) {
   const { churchId } = await requireTenantContext({ requireManager: true });
   const supabase = createServiceClient();
   const { id } = await params;
+  const { from, month, view } = await searchParams;
+  const calendarContext = new URLSearchParams();
+  if (typeof month === 'string') calendarContext.set('month', month);
+  if (typeof view === 'string') calendarContext.set('view', view);
+  const backHref = from === 'church-office'
+    ? '/church-office/events' + (calendarContext.size ? '?' + calendarContext.toString() : '')
+    : '/events';
   
   const eventQuery = supabase
     .from('events')
@@ -72,10 +82,9 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
     <>
       <Topbar title={event.name}>
         <div className="flex items-center gap-3">
-          <Link href="/events" className="hidden sm:block">
-            <Button variant="ghost" className="rounded-xl shadow-none h-9 text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="mr-2 h-4 w-4" /> Back
-            </Button>
+          <Link href={backHref} className="workspace-button" aria-label={from === 'church-office' ? 'Back to Church Office calendar' : 'Back to Events'}>
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            <span className="hidden sm:inline">Back</span>
           </Link>
           
           <Badge className={cn("capitalize shadow-none px-2.5 py-0.5", getStatusColor(event.status))}>

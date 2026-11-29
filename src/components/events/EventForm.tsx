@@ -34,6 +34,7 @@ export function EventForm({ event, workflows }: EventFormProps) {
   const { register, handleSubmit, control, watch, formState: { errors } } = form;
   const watchDescription = watch('description');
   const watchPrice = watch('price');
+  const status = watch('status');
 
   return (
     <div className="space-y-5 [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-xl">
@@ -216,8 +217,8 @@ export function EventForm({ event, workflows }: EventFormProps) {
 
       <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
         <CardHeader className="border-b border-slate-100">
-          <CardTitle className="text-lg font-bold text-slate-950">Publish status</CardTitle>
-          <CardDescription>Choose whether registration is private, open, or closed.</CardDescription>
+          <CardTitle className="text-lg font-bold text-slate-950">Registration status</CardTitle>
+          <CardDescription>Choose whether registration is in draft, open, or closed.</CardDescription>
         </CardHeader>
         <CardContent className="pt-6">
           <Controller
@@ -251,6 +252,34 @@ export function EventForm({ event, workflows }: EventFormProps) {
           />
         </CardContent>
       </Card>
+
+      {isEdit && status !== 'draft' && (
+        <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
+          <CardHeader className="border-b border-slate-100">
+            <CardTitle className="text-lg font-bold text-slate-950">Public Calendar</CardTitle>
+            <CardDescription>Unpublished events remain on the Private Calendar. Registration is controlled separately.</CardDescription>
+          </CardHeader>
+          <CardContent className="pt-6">
+            <Controller
+              control={control}
+              name="calendar_published"
+              render={({ field }) => (
+                <RadioGroup aria-label="Public Calendar visibility"
+                  value={(field.value ?? (status === 'published')) ? 'published' : 'unpublished'}
+                  onValueChange={(value) => field.onChange(value === 'published')}
+                  className="flex flex-wrap gap-x-6 gap-y-2">
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                    <RadioGroupItem value="published" /> Published
+                  </label>
+                  <label className="flex min-h-11 cursor-pointer items-center gap-2">
+                    <RadioGroupItem value="unpublished" /> Unpublished
+                  </label>
+                </RadioGroup>
+              )}
+            />
+          </CardContent>
+        </Card>
+      )}
 
       <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
         <CardHeader className="border-b border-slate-100">
@@ -309,7 +338,7 @@ export function EventForm({ event, workflows }: EventFormProps) {
           {isEdit ? 'Save Changes' : 'Save Draft'}
         </Button>
         
-        {watch('status') !== 'published' && (
+        {status !== 'published' && (
           <Button 
             type="button" 
             onClick={handleSubmit((data) => onSubmit(data, true))} 

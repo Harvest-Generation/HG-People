@@ -1,8 +1,10 @@
 // <!-- AGENT: FRONTEND -->
+import Link from 'next/link';
 import { cn } from '@/lib/utils';
 
 export type CalendarEvent = {
   id: string;
+  editHref: string;
   name: string;
   location: string | null;
   start_at: string;
@@ -72,15 +74,17 @@ export function MonthCalendar({ month, today, events }: {
                     {items.length > 0 && (
                       <ul className="mt-1 space-y-1" aria-label={'Events on ' + dateLabel.format(date)}>
                         {items.map(({ event, start: eventStart, end: eventEnd }) => (
-                          <li key={event.id} className="rounded-md border border-primary/15 bg-accent px-2 py-1.5 [overflow-wrap:anywhere]">
-                            <p className="text-xs font-semibold leading-snug text-foreground">{event.name}</p>
-                            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
-                              {eventStart < start ? 'Continues' : timeLabel.format(eventStart)}
-                              {eventEnd > eventStart && eventEnd <= end && eventStart >= start && (
-                                <> – {timeLabel.format(eventEnd)}</>
-                              )}
-                            </p>
-                            {event.location && <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{event.location}</p>}
+                          <li key={event.id}>
+                            <Link href={event.editHref} className="block rounded-md border border-primary/15 bg-accent px-2 py-1.5 [overflow-wrap:anywhere] hover:border-primary/50 hover:bg-primary/10 focus-visible:outline-2 focus-visible:outline-primary">
+                              <p className="text-xs font-semibold leading-snug text-foreground">{event.name}</p>
+                              <p className="mt-0.5 text-xs leading-snug text-muted-foreground">
+                                {eventStart < start ? 'Continues' : timeLabel.format(eventStart)}
+                                {eventEnd > eventStart && eventEnd <= end && eventStart >= start && (
+                                  <> – {timeLabel.format(eventEnd)}</>
+                                )}
+                              </p>
+                              {event.location && <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{event.location}</p>}
+                            </Link>
                           </li>
                         ))}
                       </ul>

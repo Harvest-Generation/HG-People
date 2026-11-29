@@ -18,6 +18,7 @@ export const eventSchema = z.object({
   payment_link: z.string().url('Must be a valid URL').or(z.literal('')).optional(),
   payment_instructions: z.string().optional(),
   status: z.enum(['draft', 'published', 'closed']),
+  calendar_published: z.boolean().optional(),
   target_workflow_id: z.string().nullable().optional(),
 });
 
@@ -66,11 +67,12 @@ export function useEventForm(event?: Event) {
       payment_link: event?.payment_link || '',
       payment_instructions: event?.payment_instructions || '',
       status: event?.status || 'draft',
+      calendar_published: event?.calendar_published ?? undefined,
       target_workflow_id: event?.target_workflow_id || null,
     }
   });
 
-  const { watch, setValue } = form;
+  const { watch, setValue, formState: { dirtyFields } } = form;
   const watchName = watch('name');
   const watchSlug = watch('slug');
   const watchPrice = watch('price');
@@ -115,8 +117,10 @@ export function useEventForm(event?: Event) {
   const onSubmit = async (data: EventFormData, forcePublish = false) => {
     setIsSubmitting(true);
     try {
+      const { calendar_published, ...eventData } = data;
       const payload = {
-        ...data,
+        ...eventData,
+        ...(dirtyFields.calendar_published && { calendar_published }),
         status: forcePublish ? 'published' : data.status,
         capacity: data.capacity ?? null,
         end_at: data.end_at

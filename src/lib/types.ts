@@ -310,6 +310,7 @@ export type EventStatus = 'draft' | 'published' | 'closed';
 export type RegistrationStatus = 'pending_review' | 'approved' | 'rejected';
 
 export interface Event {
+  calendar_published?: boolean | null;
   id: string;
   display_id: string;
   church_id: string;

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { EmptyState, PageHeader, PanelHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { createClient } from '@/lib/supabase/server';
+import { displayIdFor } from '@/lib/display-ids';
 import { MonthCalendar } from './MonthCalendar';
 import { requireTenantContext, TenantContextError } from '@/lib/tenant-context';
 
@@ -53,19 +54,29 @@ export default async function ChurchOfficeEventsPage({
   const startAt = start.toISOString();
 
   // Legacy events have a publication status but no separate approval state.
-  const statuses = view === 'public' ? ['published'] : ['published', 'closed'];
   const supabase = await createClient();
-  const { data: events, error } = await supabase
+  const query = supabase
     .from('events')
-    .select('id, name, location, start_at, end_at')
+    .select('id, display_id, name, location, start_at, end_at')
     .eq('church_id', churchId)
-    .in('status', statuses)
+    .in('status', ['published', 'closed'])
     .lt('start_at', end.toISOString())
     .or('start_at.gte.' + startAt + ',end_at.gt.' + startAt)
     .order('start_at')
     .order('id');
 
+  if (view === 'public') {
+    query.or('calendar_published.eq.true,and(calendar_published.is.null,status.eq.published)');
+  }
+
+  const { data, error } = await query;
   if (error) throw new Error('Unable to load the Church Office calendar', { cause: error });
+
+  const calendarContext = new URLSearchParams({ from: 'church-office', month, view });
+  const events = data.map((event) => ({
+    ...event,
+    editHref: '/events/' + encodeURIComponent(displayIdFor(event)) + '/edit?' + calendarContext.toString(),
+  }));
 
   return (
     <WorkspacePage>
@@ -112,15 +123,17 @@ export default async function ChurchOfficeEventsPage({
         ) : (
           <ul className="divide-y px-5" aria-label="Calendar events">
             {events.map((event) => (
-              <li key={event.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
-                <div className="min-w-0 [overflow-wrap:anywhere]">
-                  <h3 className="font-semibold">{event.name}</h3>
-                  <p className="mt-1 text-sm text-muted-foreground">{event.location || 'Location to be confirmed'}</p>
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  <p><time dateTime={event.start_at}>{eventTime.format(new Date(event.start_at))}</time></p>
-                  {event.end_at && <p>Ends <time dateTime={event.end_at}>{eventTime.format(new Date(event.end_at))}</time></p>}
-                </div>
+              <li key={event.id}>
+                <Link href={event.editHref} className="flex flex-wrap items-start justify-between gap-3 rounded-md px-2 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:outline-primary">
+                  <div className="min-w-0 [overflow-wrap:anywhere]">
+                    <h3 className="font-semibold">{event.name}</h3>
+                    <p className="mt-1 text-sm text-muted-foreground">{event.location || 'Location to be confirmed'}</p>
+                  </div>
+                  <div className="text-sm text-muted-foreground">
+                    <p><time dateTime={event.start_at}>{eventTime.format(new Date(event.start_at))}</time></p>
+                    {event.end_at && <p>Ends <time dateTime={event.end_at}>{eventTime.format(new Date(event.end_at))}</time></p>}
+                  </div>
+                </Link>
               </li>
             ))}
           </ul>
