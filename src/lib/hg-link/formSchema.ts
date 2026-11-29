@@ -237,7 +237,7 @@ export function defaultFormSeeds(): DefaultFormSeed[] {
         f({ id: 'phone', type: 'phone', label: 'Phone number' }),
         f({ id: 'contact_method', type: 'radio', label: 'How would you like us to reach you?',
           options: [{ value: 'email', label: 'Email' }, { value: 'phone', label: 'Phone call' }, { value: 'message', label: 'Text message' }] }),
-        f({ id: 'follow_up_consent', type: 'consent', label: 'I agree that the church team may contact me to follow up.', required: true }),
+        f({ id: 'follow_up_consent', type: 'consent', label: 'I agree that the church team may contact me to follow up.' }),
       ] },
     },
     {
@@ -251,10 +251,13 @@ export function defaultFormSeeds(): DefaultFormSeed[] {
         f({ id: 'birthdate', type: 'date', label: 'Birthdate', required: true }),
         f({ id: 'marital_status', type: 'dropdown', label: 'Marital status', required: true,
           options: ['single', 'married', 'widowed', 'separated'].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })) }),
-        f({ id: 'connect_group', type: 'dropdown', label: 'Connect Group', helpText: 'Choose your group, if you have one.', optionsSource: 'lists' }),
+        f({ id: 'connect_group', type: 'dropdown', label: 'Connect Group', helpText: 'Choose your group, if you have one.',
+          options: [...Array.from({ length: 9 }, (_, index) => ({
+            value: `hg_${index + 1}`, label: `HG ${index + 1}`,
+          })), { value: 'hg_teens', label: 'HG Teens' }] }),
         f({ id: 'baptised_before', type: 'radio', label: 'Have you been baptised before?', required: true, options: yesNo }),
         f({ id: 'baptism_notes', type: 'textarea', label: 'Anything we should know?' }),
-        f({ id: 'follow_up_consent', type: 'consent', label: 'I agree that the church team may contact me about my baptism.', required: true }),
+        f({ id: 'follow_up_consent', type: 'consent', label: 'I agree that the church team may contact me about my baptism.' }),
       ] },
     },
     {
@@ -266,7 +269,7 @@ export function defaultFormSeeds(): DefaultFormSeed[] {
         f({ id: 'served_before', type: 'radio', label: 'I have served in another church before', required: true, options: yesNo }),
         f({ id: 'preferred_ministry', type: 'dropdown', label: 'Preferred ministry', required: true,
           options: ['Worship', 'Production', 'Hospitality', 'Ushering', 'Kids Gen', 'Prayer', 'Not sure yet'].map((v) => ({ value: v.toLowerCase().replace(/ /g, '_'), label: v })) }),
-        f({ id: 'follow_up_consent', type: 'consent', label: 'I agree that a ministry leader may contact me.', required: true }),
+        f({ id: 'follow_up_consent', type: 'consent', label: 'I agree that a ministry leader may contact me.' }),
       ] },
     },
   ];

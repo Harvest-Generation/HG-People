@@ -93,14 +93,27 @@ test('new Christian contact preference can be omitted or cleared', () => {
   assert.equal(validateSubmission(seed.definition, {}, { ...values, contact_method: '' }).ok, true);
 });
 
-test('submission validation enforces required, options and consent', () => {
+test('submission validation rejects invalid email and contact preference', () => {
   const seed = defaultFormSeeds().find((s) => s.slug === 'became-a-christian')!;
   const result = validateSubmission(seed.definition, {}, {
     first_name: 'A', last_name: 'B', email: 'bad', contact_method: 'carrier-pigeon', follow_up_consent: false,
   });
   assert.equal(result.ok, false);
   if (result.ok) return;
-  assert.deepEqual(Object.keys(result.errors).sort(), ['contact_method', 'email', 'follow_up_consent']);
+  assert.deepEqual(Object.keys(result.errors).sort(), ['contact_method', 'email']);
+});
+
+test('standard follow-up consent is optional and records only explicit agreement', () => {
+  for (const { definition } of defaultFormSeeds().filter(({ kind }) => kind !== 'newcomer')) {
+    assert.equal(definition.fields.find((field) => field.id === 'follow_up_consent')?.required, false);
+  }
+  const { definition } = defaultFormSeeds().find(({ kind }) => kind === 'new_christian')!;
+  const values = { first_name: 'A', last_name: 'B', email: 'a@example.com' };
+  for (const consent of [undefined, false, true]) {
+    const result = validateSubmission(definition, {}, { ...values, follow_up_consent: consent });
+    assert.equal(result.ok, true);
+    if (result.ok) assert.equal(result.data.answers.follow_up_consent, consent === true);
+  }
 });
 
 test('list-sourced dropdowns only accept resolved options', () => {
@@ -109,6 +122,11 @@ test('list-sourced dropdowns only accept resolved options', () => {
     first_name: 'A', last_name: 'B', email: 'a@example.com', gender: 'female', birthdate: '1990-01-02',
     marital_status: 'single', baptised_before: 'no', follow_up_consent: true,
   };
+  const group = seed.definition.fields.find((field) => field.id === 'connect_group')!;
+  assert.deepEqual(group.options.map(({ label }) => label),
+    ['HG 1', 'HG 2', 'HG 3', 'HG 4', 'HG 5', 'HG 6', 'HG 7', 'HG 8', 'HG 9', 'HG Teens']);
+  assert.equal(validateSubmission(seed.definition, {}, { ...values, connect_group: 'hg_teens' }).ok, true);
+  group.optionsSource = 'lists';
   const resolved = { connect_group: [{ value: 'abc', label: 'Group A' }] };
   assert.equal(validateSubmission(seed.definition, resolved, { ...values, connect_group: 'abc' }).ok, true);
   assert.equal(validateSubmission(seed.definition, resolved, { ...values, connect_group: 'zzz' }).ok, false);

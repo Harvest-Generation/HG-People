@@ -1,19 +1,29 @@
 -- <!-- AGENT: DEVOPS -->
--- Update the two Harvest Generation forms while preserving edits to other fields.
+-- Update the three Harvest Generation forms while preserving edits to other fields.
 -- To revert, restore the prior field settings in the HG Link form builder and publish.
 with target_forms as (
   select f.id, f.slug, f.definition, f.draft_definition
   from public.connect_forms f
   join public.churches c on c.id = f.church_id
   where c.slug = 'harvestgen'
-    and (f.slug, f.kind) in (('became-a-christian', 'new_christian'), ('serve', 'serve'))
+    and (f.slug, f.kind) in (('became-a-christian', 'new_christian'), ('water-baptism', 'baptism'), ('serve', 'serve'))
   for update of f
 ), updated_definitions as (
   select f.id, original.is_draft,
     jsonb_set(original.definition, '{fields}', coalesce((
       select jsonb_agg(
-        case when f.slug = 'became-a-christian' and field->>'id' = 'contact_method'
-          then jsonb_set(field, '{required}', 'false'::jsonb)
+        case
+          when (field->>'id', field->>'type') = ('follow_up_consent', 'consent')
+            or (f.slug = 'became-a-christian' and field->>'id' = 'contact_method')
+            then jsonb_set(field, '{required}', 'false'::jsonb)
+          when f.slug = 'water-baptism' and (field->>'id', field->>'type') = ('connect_group', 'dropdown')
+            then field || jsonb_build_object(
+              'optionsSource', 'inline',
+              'options', (
+                select jsonb_agg(jsonb_build_object('value', 'hg_' || n, 'label', 'HG ' || n) order by n)
+                from generate_series(1, 9) as groups(n)
+              ) || jsonb_build_array(jsonb_build_object('value', 'hg_teens', 'label', 'HG Teens'))
+            )
           else field
         end order by position
       )
