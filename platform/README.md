@@ -7,6 +7,12 @@ describes the current People-only project and keeps deploying as before.
 
 Design: [HG Platform Architecture Proposal](https://claude.ai/artifact/Cud54DziBpWp48jFgXG7Az) · Jira: KAN-18, KAN-22, KAN-33, HC-2, DMD-14, DB-8
 
+> **Decision (7 Dec 2026): the shared database is the existing People project.** No new
+> Supabase project. People stays in `public`; Claims, Shepherd and Drip & Brew are added as
+> their own schemas by People's migrations `054`–`058`, which are this folder's files joined
+> unchanged (the `people` schema and People's search_path pin are left out). After changing a
+> file here, regenerate the matching `05x` file. The full chain below is kept for reference.
+
 ## What is in here
 
 | Path | What it is |
