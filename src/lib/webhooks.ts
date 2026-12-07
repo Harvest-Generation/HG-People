@@ -1,6 +1,7 @@
 import crypto from 'crypto'
 import net from 'net'
 import dns from 'dns/promises'
+import { after } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/server'
 import { logOperationalEvent, OPERATIONAL_EVENTS } from '@/lib/observability/logger'
 
@@ -239,6 +240,39 @@ export async function dispatchWebhook(
       }
     })
   )
+
+  // Deliver now, after the response is sent. The daily cron only sweeps up retries
+  // (Vercel's Hobby plan allows one cron run a day).
+  after(async () => {
+    try {
+      await claimAndDeliverWebhooks(webhooks.length)
+    } catch (error) {
+      logOperationalEvent({
+        event: OPERATIONAL_EVENTS.webhookWorkerFailed,
+        severity: 'error',
+        outcome: 'processing_failed',
+        churchId,
+        errorCode: 'webhook_processing_failed',
+        retryable: true,
+      }, error)
+    }
+  })
+}
+
+/**
+ * Claims up to `batchSize` due deliveries and sends them in parallel. One at a time, a slow
+ * endpoint (up to ~13s each) would outlive the 60s lease and the next run would re-send.
+ */
+export async function claimAndDeliverWebhooks(batchSize: number) {
+  const supabase = createServiceClient()
+  const { data, error } = await supabase.rpc('claim_webhook_deliveries', {
+    p_batch_size: batchSize,
+    p_lease_seconds: 60,
+  })
+  if (error) throw error
+  const deliveries = (data || []) as ClaimedWebhookDelivery[]
+  const results = await Promise.allSettled(deliveries.map((delivery) => processWebhookDelivery(delivery)))
+  return { claimed: deliveries.length, results }
 }
 
 async function persistDeliveryState(

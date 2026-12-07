@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/cron/webhook-deliveries",
-      "schedule": "* * * * *"
+      "schedule": "30 0 * * *"
     }
   ]
 }

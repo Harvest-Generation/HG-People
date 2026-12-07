@@ -1,7 +1,6 @@
 // <!-- AGENT: BACKEND -->
 import { NextResponse } from 'next/server';
-import { createServiceClient } from '@/lib/supabase/server';
-import { processWebhookDelivery, type ClaimedWebhookDelivery } from '@/lib/webhooks';
+import { claimAndDeliverWebhooks } from '@/lib/webhooks';
 import { getOperationalRequestId } from '@/lib/observability/request-id';
 import { logOperationalEvent, OPERATIONAL_EVENTS } from '@/lib/observability/logger';
 import { isAuthorizedCronRequest } from '@/lib/cron-auth';
@@ -13,7 +12,8 @@ function configuredSecrets() {
   return [process.env.WEBHOOK_WORKER_SECRET, process.env.CRON_SECRET].filter((s): s is string => !!s);
 }
 
-// Vercel Cron calls GET with `Authorization: Bearer $CRON_SECRET`; it drains a full batch.
+// Vercel Cron calls GET with `Authorization: Bearer $CRON_SECRET` (daily sweep for retries;
+// new deliveries are sent straight away by dispatchWebhook).
 export async function GET(request: Request) {
   return runWorker(request, MAX_BATCH_SIZE);
 }
@@ -61,13 +61,10 @@ async function runWorker(request: Request, fixedBatchSize: number | null) {
     return NextResponse.json({ error: 'Request body must be valid JSON' }, { status: 400 });
   }
 
-  const supabase = createServiceClient();
-  const { data, error } = await supabase.rpc('claim_webhook_deliveries', {
-    p_batch_size: batchSize,
-    p_lease_seconds: 60,
-  });
-
-  if (error) {
+  let claimed: Awaited<ReturnType<typeof claimAndDeliverWebhooks>>;
+  try {
+    claimed = await claimAndDeliverWebhooks(batchSize);
+  } catch (error) {
     logOperationalEvent({
       event: OPERATIONAL_EVENTS.webhookWorkerFailed,
       severity: 'error',
@@ -79,17 +76,14 @@ async function runWorker(request: Request, fixedBatchSize: number | null) {
     return NextResponse.json({ error: 'Unable to claim webhook deliveries' }, { status: 500 });
   }
 
-  const deliveries = (data || []) as ClaimedWebhookDelivery[];
+  const { results } = claimed;
   const summary = {
-    claimed: deliveries.length,
+    claimed: claimed.claimed,
     delivered: 0,
     retry_scheduled: 0,
     permanently_failed: 0,
   };
 
-  // Deliver in parallel: one at a time, a slow endpoint (up to ~13s each) outlives the
-  // 60s lease and the next run re-claims and re-sends the rest of the batch.
-  const results = await Promise.allSettled(deliveries.map((delivery) => processWebhookDelivery(delivery)));
   for (const result of results) if (result.status === 'fulfilled') summary[result.value] += 1;
   const failure = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
   if (failure) {
