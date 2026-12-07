@@ -165,3 +165,25 @@
     background-size: 32px 32px;
   }
 }
+
+/* Motion: short, calm, and off for reduced-motion users. */
+@keyframes hg-rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes hg-shimmer { to { background-position: -200% 0; } }
+.hg-rise { animation: hg-rise .5s cubic-bezier(.2, .7, .2, 1) both; }
+.hg-d1 { animation-delay: .07s; }
+.hg-d2 { animation-delay: .14s; }
+.hg-d3 { animation-delay: .21s; }
+@supports (animation-timeline: view()) {
+  .hg-reveal { animation: hg-rise linear both; animation-timeline: view(); animation-range: entry 0% entry 35%; }
+}
+.hg-lift { transition: transform .2s, box-shadow .2s; }
+.hg-lift:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -14px rgb(15 42 30 / 33%); }
+.hg-skeleton {
+  background: linear-gradient(90deg, #eef1ed 30%, #f7f9f6 50%, #eef1ed 70%);
+  background-size: 200% 100%;
+  animation: hg-shimmer 1.3s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hg-rise, .hg-reveal, .hg-skeleton { animation: none; }
+  .hg-lift, .hg-lift:hover { transition: none; transform: none; }
+}

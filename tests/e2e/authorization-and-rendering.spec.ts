@@ -172,7 +172,7 @@ test('high-risk Server Component routes render tenant-scoped migrated relationsh
   await loginThroughUi(page, owner, /\/dashboard$/);
 
   await page.goto('/dashboard');
-  await expect(page.getByRole('heading', { name: 'Ministry overview' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening)$/ })).toBeVisible();
   await expect(page.getByText(routesA.event.name, { exact: true })).toBeVisible();
   await expectNoServerComponentError(page);
 
@@ -222,7 +222,7 @@ test('role matrix enforces browser navigation and direct route boundaries', asyn
 
   for (const user of [pastoral, staff, viewer, legacyMember]) {
     await withUserPage(browser, user, async (page) => {
-      await expect(page.getByRole('heading', { name: 'Ministry overview' })).toBeVisible();
+      await expect(page.getByRole('heading', { level: 1, name: /^Good (morning|afternoon|evening)$/ })).toBeVisible();
       await expect(page.getByRole('link', { name: 'Developer', exact: true })).toHaveCount(0);
       await page.goto('/developer');
       await expect(page).toHaveURL(/\/dashboard$/);
