@@ -1,7 +1,7 @@
 // <!-- AGENT: FRONTEND -->
 import Link from 'next/link';
-import { ArrowRight, Plus } from 'lucide-react';
-import { EmptyState, PageHeader, PanelHeader, WorkspacePage } from '@/components/workspace/Workspace';
+import { ArrowRight, CalendarPlus, Search, SquareCheckBig, UserPlus } from 'lucide-react';
+import { EmptyState, PanelHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { PersonAvatar, PersonStatus } from '@/components/people/PersonIdentity';
 import { FollowUpRows, type FollowUp } from '@/components/workflows/FollowUpRows';
 import { formatDistanceToNow, startOfMonth } from 'date-fns';
@@ -93,7 +93,7 @@ export default async function DashboardPage() {
         people!workflow_cards_church_person_fk!inner(first_name, last_name, id, display_id),
         workflow_steps!workflow_cards_church_current_step_fk(name),
         workflows!workflow_cards_church_workflow_fk!inner(id, display_id, name, church_id)
-      `)
+      `, { count: 'exact' })
       .eq('church_id', churchId)
       .eq('workflows.church_id', churchId)
       .is('completed_at', null)
@@ -145,6 +145,7 @@ export default async function DashboardPage() {
     };
   }[] | null;
   const pendingRegistrationCount = pendingRegistrationsRes.count || 0;
+  const overdueCount = overdueCardsRes.count || 0;
 
 
   if (summaryRes.error) {
@@ -158,18 +159,43 @@ export default async function DashboardPage() {
     ['New this month', summary?.new_this_month_count],
     ['Activity this week', summary?.activity_this_week_count],
   ] as const;
+  const now = new Date();
   const today = new Intl.DateTimeFormat('en-MY', {
     weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Asia/Kuala_Lumpur',
-  }).format(new Date());
+  }).format(now);
+  const hour = Number(new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: 'Asia/Kuala_Lumpur' }).format(now));
+  const greeting = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  const todo = [
+    overdueCount && `${overdueCount} late follow-up${overdueCount === 1 ? '' : 's'}`,
+    pendingRegistrationCount && `${pendingRegistrationCount} registration${pendingRegistrationCount === 1 ? '' : 's'} to approve`,
+  ].filter(Boolean);
+  const quickActions = [
+    canManage && { href: '/people/new', label: 'Add a person', icon: UserPlus },
+    canOpenPeople && { href: '/people', label: 'Find someone', icon: Search },
+    { href: '/workflows', label: 'Open follow-ups', icon: SquareCheckBig },
+    canManage && { href: '/events/new', label: 'Create an event', icon: CalendarPlus },
+  ].filter((action) => !!action);
 
   perf.log();
 
   return (
     <WorkspacePage>
-      <PageHeader eyebrow={today} title="Ministry overview"
-        description="See who’s new and what needs your attention."
-        actions={canManage && <Link href="/people/new" className="workspace-button" data-primary><Plus size={16} aria-hidden="true" /> Add person</Link>}
-      />
+      <header className="workspace-page-header !mb-5">
+        <div className="min-w-0">
+          <p className="workspace-eyebrow">{today}</p>
+          <h1>{greeting}</h1>
+          <p className="workspace-description">{todo.length ? `You have ${todo.join(' and ')}.` : 'Nothing is waiting on you right now.'}</p>
+        </div>
+      </header>
+
+      <nav aria-label="Quick actions" className="mb-5 flex flex-wrap gap-3">
+        {quickActions.map(({ href, label, icon: Icon }) => (
+          <Link key={href} href={href} className="hg-lift flex min-h-14 flex-[1_1_10rem] items-center gap-3 rounded-xl border bg-card px-4 text-[15px] font-medium hover:border-[#b7dcc8]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><Icon size={18} aria-hidden="true" /></span>
+            {label}
+          </Link>
+        ))}
+      </nav>
 
       <dl className="workspace-panel workspace-metrics" aria-label="Key metrics">
         {metrics.map(([label, value]) => <div key={label}>
@@ -180,15 +206,15 @@ export default async function DashboardPage() {
 
       <div className="workspace-overview-grid">
         <div className="space-y-5">
-          <section className="workspace-panel" id="overview-follow-ups" tabIndex={-1} aria-label="Overdue follow-ups">
-            <PanelHeader title="Overdue follow-ups" description="People waiting on a next step."
+          <section className="workspace-panel" id="overview-follow-ups" tabIndex={-1} aria-label="Late follow-ups">
+            <PanelHeader title="Needs you today" description={overdueCount ? `${overdueCount} follow-up${overdueCount === 1 ? ' is' : 's are'} past due` : 'People waiting on a next step'}
               action={<Link className="workspace-link" href="/workflows">View follow-ups <ArrowRight size={16} aria-hidden="true" /></Link>} />
             {overdueCardsRes.error ? <EmptyState title="Could not load follow-ups" description="Open Follow-ups to try again." />
               : overdueCards?.length ? <FollowUpRows cards={overdueCards} canComplete={canComplete} canOpenPeople={canOpenPeople} focusTarget="overview-follow-ups" overdueOnly />
-              : <EmptyState title="No overdue follow-ups" description="When a follow-up passes its due date, it will appear here." />}
+              : <EmptyState title="All caught up" description="When a follow-up passes its due date, it will appear here." />}
           </section>
-          {canManage && <section className="workspace-panel" aria-label="Registration review">
-            <PanelHeader title="Registration review"
+          {canManage && <section className="workspace-panel" aria-label="Registrations to approve">
+            <PanelHeader title="Registrations to approve"
               description={pendingRegistrationCount ? `${pendingRegistrationCount.toLocaleString('en-MY')} awaiting review` : 'Payment and attendance approvals'}
               action={<Link className="workspace-link" href="/events">View events</Link>} />
             {pendingRegistrationsRes.error ? <EmptyState title="Could not load registrations" description="Open Events to try again." />
@@ -203,7 +229,8 @@ export default async function DashboardPage() {
                         <p><span>{registration.events.name}</span> · {registration.guests + 1} attending</p>
                         <p>{registration.email}</p>
                       </div>
-                      <div className="text-right text-xs text-muted-foreground">
+                      <Link className="workspace-button shrink-0" href={`/events/${displayIdFor(registration.events)}/registrations?status=pending_review`}>Review</Link>
+                      <div className="hidden text-right text-xs text-muted-foreground sm:block">
                         <p>{Number(registration.amount_due).toLocaleString('en-MY', { style: 'currency', currency: registration.events.currency || 'MYR' })}</p>
                         <p className="mt-1">{formatDistanceToNow(new Date(registration.created_at), { addSuffix: true })}</p>
                       </div>
@@ -216,7 +243,7 @@ export default async function DashboardPage() {
 
         <div className="space-y-5">
           <section className="workspace-panel" aria-label="Recent visitors">
-            <PanelHeader title="Recently added people" description="New connections this month."
+            <PanelHeader title="New faces this month" description="People added since the 1st."
               action={canOpenPeople && <Link className="workspace-link" href="/people">Directory</Link>} />
             {recentPeopleRes.error ? <EmptyState title="Could not load recent people" description="Open the directory to try again." />
               : recentPeople?.length ? (
@@ -244,7 +271,7 @@ export default async function DashboardPage() {
               ) : <EmptyState title="No people added this month" description="New records will appear here as they’re added." />}
           </section>
           <section className="workspace-panel" aria-label="Recent activity">
-            <PanelHeader title="Recent activity" description="Updates from People and connected systems." />
+            <PanelHeader title="What’s been happening" description="Updates from People and connected tools." />
             {recentActivityRes.error ? <EmptyState title="Could not load activity" description="Refresh the page to try again." />
               : recentActivity?.length ? (
                 <ul className="workspace-rows">

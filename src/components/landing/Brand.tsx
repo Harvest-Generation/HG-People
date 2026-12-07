@@ -1,18 +1,13 @@
-export function Brand() {
+// <!-- AGENT: FRONTEND -->
+import { cn } from '@/lib/utils';
+
+/** Text wordmark: "Harvest Generation | People". `dark` is for the green sidebar. */
+export function Brand({ dark = false, className }: { dark?: boolean; className?: string }) {
   return (
-    <div className="flex items-center gap-3">
-      <div className="relative grid h-9 w-9 place-items-center overflow-hidden rounded-xl bg-emerald-950 text-white shadow-sm">
-        <span className="absolute h-7 w-3 rotate-45 rounded-full bg-emerald-400/70" />
-        <span className="relative text-xs font-bold tracking-tight">HG</span>
-      </div>
-      <div className="leading-none">
-        <div className="text-[11px] font-semibold uppercase tracking-[0.19em] text-emerald-700">
-          HarvestGen
-        </div>
-        <div className="mt-1 text-base font-bold tracking-tight text-slate-950">
-          People
-        </div>
-      </div>
-    </div>
+    <span className={cn('inline-flex items-center gap-2.5 whitespace-nowrap leading-none', className)}>
+      <span className={cn('text-[17px] font-medium tracking-[-0.01em]', dark ? 'text-white' : 'text-[#0f1f17]')}>Harvest Generation</span>
+      <span aria-hidden="true" className={cn('h-4 w-px', dark ? 'bg-[#3a6450]' : 'bg-[#cfd8d1]')} />
+      <span className={cn('text-[15px] font-normal', dark ? 'text-[#a9c8b7]' : 'text-[#5b6b62]')}>People</span>
+    </span>
   );
 }

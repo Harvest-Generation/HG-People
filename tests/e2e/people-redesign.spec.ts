@@ -199,8 +199,8 @@ test('workspace navigation and directory fit the five target widths', async ({ p
     await expect(page).toHaveURL(/\/people$/);
   }
 
-  for (const [path, heading] of [
-    ['/dashboard', 'Ministry overview'], ['/workflows', 'Follow-ups'], ['/workflows?view=boards', 'Follow-ups'],
+  for (const [path, heading] of <[string, string | RegExp][]>[
+    ['/dashboard', /^Good (morning|afternoon|evening)$/], ['/workflows', 'Follow-ups'], ['/workflows?view=boards', 'Follow-ups'],
     ['/events', 'Events'], ['/lists', 'Lists'], ['/settings', 'General settings'], ['/people/new', 'Add person'],
   ]) {
     await page.goto(path);

@@ -6,11 +6,12 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   CalendarDays, ChevronLeft, ChevronRight, Code2, GitBranch, LayoutDashboard,
-  LayoutList, LogOut, Menu, Network, Settings, Users, X,
+  LayoutList, LogOut, Menu, MoreHorizontal, Network, Settings, Users, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import type { TenantRole } from '@/lib/tenant-context';
 import { startNavigationProgress } from '@/lib/navigation-progress';
+import { Brand } from '@/components/landing/Brand';
 
 const primaryNav = [
   { label: 'Overview', href: '/dashboard', icon: LayoutDashboard },
@@ -57,7 +58,7 @@ function SidebarContents({ account, collapsed = false, close }: {
         <Link key={href} href={href} prefetch={false} onNavigate={close}
           aria-current={active ? 'page' : undefined}
           title={collapsed ? label : undefined}
-          className={cn('flex min-h-11 items-center gap-3 rounded-lg px-3 text-[13px] font-semibold',
+          className={cn('flex min-h-11 items-center gap-3 rounded-[10px] px-3 transition-colors',
             active ? 'bg-accent text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
             collapsed && 'justify-center px-0')}>
           <Icon size={18} aria-hidden="true" className="shrink-0" />
@@ -71,29 +72,27 @@ function SidebarContents({ account, collapsed = false, close }: {
     <>
       <div className={cn('flex min-h-20 shrink-0 items-center gap-2 px-4', collapsed && 'justify-center px-0')}>
         <Link href="/dashboard" onNavigate={close} className="flex min-w-0 items-center gap-3 rounded-md" aria-label="Harvest Generation People">
-          <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-primary text-lg font-bold tracking-tight text-white">hg</span>
-          <span className={collapsed ? 'sr-only' : 'min-w-0'}>
-            <span className="block text-[10px] font-semibold uppercase tracking-[.09em] text-muted-foreground">Harvest Generation</span>
-            <span className="block text-lg font-bold tracking-tight">People</span>
-          </span>
+          {collapsed
+            ? <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent text-sm font-medium">HG</span>
+            : <Brand dark className="[&>span:first-child]:text-[15px] [&>span:last-child]:text-[13px] xl:[&>span:first-child]:text-base" />}
         </Link>
         {close && <button type="button" aria-label="Close navigation" className="workspace-button workspace-icon-button ml-auto size-11 p-0" onClick={close}><X size={18} /></button>}
       </div>
       <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
-        <p className={collapsed ? 'sr-only' : 'mb-2 px-3 text-[10px] font-bold uppercase tracking-[.1em] text-muted-foreground'}>Workspace</p>
+        <p className={collapsed ? 'sr-only' : 'mb-2 px-3 text-xs text-muted-foreground'}>Workspace</p>
         <div className="space-y-1">{renderLinks(primaryNav)}</div>
         {!!adminNav.length && (
           <div className="mt-6">
-            <p className={collapsed ? 'sr-only' : 'mb-2 px-3 text-[10px] font-bold uppercase tracking-[.1em] text-muted-foreground'}>Administration</p>
+            <p className={collapsed ? 'sr-only' : 'mb-2 px-3 text-xs text-muted-foreground'}>Admin</p>
             <div className="space-y-1">{renderLinks(adminNav)}</div>
           </div>
         )}
       </nav>
       <div className={cn('flex shrink-0 items-center gap-2 border-t p-3', collapsed && 'flex-col')}>
         {!collapsed && <>
-          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-bold text-primary">{userEmail[0]?.toUpperCase()}</span>
+          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-medium text-primary">{userEmail[0]?.toUpperCase()}</span>
           <div className="min-w-0 flex-1">
-            <p title={userEmail} className="truncate text-xs font-semibold">{userEmail}</p>
+            <p title={userEmail} className="truncate text-xs font-medium">{userEmail}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">Church workspace</p>
           </div>
         </>}
@@ -108,7 +107,7 @@ function SidebarContents({ account, collapsed = false, close }: {
 export function Sidebar(account: Account) {
   const [collapsed, setCollapsed] = useState(false);
   return (
-    <aside className={cn('sticky top-0 hidden h-dvh shrink-0 flex-col border-r bg-card md:flex', collapsed ? 'w-[4.5rem]' : 'w-48 xl:w-[14.75rem]')}>
+    <aside className={cn('workspace-sidebar sticky top-0 hidden h-dvh shrink-0 flex-col md:flex', collapsed ? 'w-[4.5rem]' : 'w-56 xl:w-60')}>
       <SidebarContents account={account} collapsed={collapsed} />
       <div className="flex shrink-0 justify-center border-t px-2">
         <button type="button" className="workspace-link" aria-label={collapsed ? 'Expand navigation' : 'Collapse navigation'} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)}>
@@ -131,8 +130,18 @@ export function WorkspaceTopbar(account: Account) {
         <Menu size={18} />
       </button>
       <span className="hidden text-xs text-muted-foreground md:inline">Workspace <span aria-hidden="true" className="ms-2">/</span></span>
-      <span className="text-[13px] font-semibold">{section?.label ?? 'People'}</span>
-      <dialog ref={dialog} className="workspace-dialog" data-side="left" aria-label="Workspace navigation"
+      <span className="text-[15px] font-medium">{section?.label ?? 'People'}</span>
+      <nav aria-label="Quick navigation" className="workspace-tabbar">
+        {primaryNav.slice(0, 4).map(({ label, href, icon: Icon }) => (
+          <Link key={href} href={href} prefetch={false} aria-current={section?.href === href ? 'page' : undefined}>
+            <Icon size={22} strokeWidth={1.8} aria-hidden="true" />{label}
+          </Link>
+        ))}
+        <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+          <MoreHorizontal size={22} strokeWidth={1.8} aria-hidden="true" />More
+        </button>
+      </nav>
+      <dialog ref={dialog} className="workspace-dialog workspace-sidebar" data-side="left" aria-label="Workspace navigation"
         onClick={(event) => { if (event.target === event.currentTarget) close(); }}>
         <div className="flex min-h-full flex-col">
           <SidebarContents account={account} close={close} />
