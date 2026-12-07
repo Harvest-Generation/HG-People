@@ -55,7 +55,7 @@ function SidebarContents({ account, collapsed = false, close }: {
     return items.map(({ label, href, icon: Icon }) => {
       const active = pathname === href || pathname.startsWith(`${href}/`);
       return (
-        <Link key={href} href={href} prefetch={false} onNavigate={close}
+        <Link key={href} href={href} onNavigate={close}
           aria-current={active ? 'page' : undefined}
           title={collapsed ? label : undefined}
           className={cn('flex min-h-11 items-center gap-3 rounded-[10px] px-3 transition-colors',
@@ -133,7 +133,7 @@ export function WorkspaceTopbar(account: Account) {
       <span className="text-[15px] font-medium">{section?.label ?? 'People'}</span>
       <nav aria-label="Quick navigation" className="workspace-tabbar">
         {primaryNav.slice(0, 4).map(({ label, href, icon: Icon }) => (
-          <Link key={href} href={href} prefetch={false} aria-current={section?.href === href ? 'page' : undefined}>
+          <Link key={href} href={href} aria-current={section?.href === href ? 'page' : undefined}>
             <Icon size={22} strokeWidth={1.8} aria-hidden="true" />{label}
           </Link>
         ))}
