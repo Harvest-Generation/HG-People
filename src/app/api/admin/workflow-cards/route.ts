@@ -1,3 +1,4 @@
+import { churchDatePlusDays } from '@/lib/church-time';
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import {
@@ -46,9 +47,7 @@ export async function POST(request: Request) {
         .single();
       
       if (step?.default_days_to_complete) {
-        const d = new Date();
-        d.setDate(d.getDate() + step.default_days_to_complete);
-        dueDate = d.toISOString().split('T')[0];
+        dueDate = churchDatePlusDays(step.default_days_to_complete);
       }
     }
 
@@ -66,6 +65,9 @@ export async function POST(request: Request) {
       .select('id')
       .single();
 
+    if (error?.code === '23505') {
+      return NextResponse.json({ error: 'This person is already on this board.' }, { status: 409 });
+    }
     if (error) throw error;
     return NextResponse.json({ data });
   } catch (error: unknown) {

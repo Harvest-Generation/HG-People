@@ -4,22 +4,28 @@ import { createServiceClient } from '@/lib/supabase/server';
 import { processWebhookDelivery, type ClaimedWebhookDelivery } from '@/lib/webhooks';
 import { getOperationalRequestId } from '@/lib/observability/request-id';
 import { logOperationalEvent, OPERATIONAL_EVENTS } from '@/lib/observability/logger';
+import { isAuthorizedCronRequest } from '@/lib/cron-auth';
 
 const DEFAULT_BATCH_SIZE = 10;
 const MAX_BATCH_SIZE = 50;
 
-function configuredSecret() {
-  return process.env.WEBHOOK_WORKER_SECRET || process.env.CRON_SECRET || null;
+function configuredSecrets() {
+  return [process.env.WEBHOOK_WORKER_SECRET, process.env.CRON_SECRET].filter((s): s is string => !!s);
 }
 
-export async function GET() {
-  return NextResponse.json({ error: 'Method not allowed' }, { status: 405 });
+// Vercel Cron calls GET with `Authorization: Bearer $CRON_SECRET`; it drains a full batch.
+export async function GET(request: Request) {
+  return runWorker(request, MAX_BATCH_SIZE);
 }
 
 export async function POST(request: Request) {
+  return runWorker(request, null);
+}
+
+async function runWorker(request: Request, fixedBatchSize: number | null) {
   const requestId = getOperationalRequestId(request);
-  const secret = configuredSecret();
-  if (!secret) {
+  const secrets = configuredSecrets();
+  if (!secrets.length) {
     logOperationalEvent({
       event: OPERATIONAL_EVENTS.webhookWorkerFailed,
       severity: 'critical',
@@ -31,12 +37,13 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Webhook worker is not configured' }, { status: 503 });
   }
 
-  if (request.headers.get('authorization') !== `Bearer ${secret}`) {
+  const authorization = request.headers.get('authorization');
+  if (!secrets.some((secret) => isAuthorizedCronRequest(authorization, secret))) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  let batchSize = DEFAULT_BATCH_SIZE;
-  try {
+  let batchSize = fixedBatchSize ?? DEFAULT_BATCH_SIZE;
+  if (fixedBatchSize === null) try {
     const body = await request.json().catch(() => null) as { batch_size?: unknown } | null;
     if (body?.batch_size !== undefined) {
       const requestedBatchSize = body.batch_size;
@@ -80,12 +87,13 @@ export async function POST(request: Request) {
     permanently_failed: 0,
   };
 
-  try {
-    for (const delivery of deliveries) {
-      const result = await processWebhookDelivery(delivery);
-      summary[result] += 1;
-    }
-  } catch (error) {
+  // Deliver in parallel: one at a time, a slow endpoint (up to ~13s each) outlives the
+  // 60s lease and the next run re-claims and re-sends the rest of the batch.
+  const results = await Promise.allSettled(deliveries.map((delivery) => processWebhookDelivery(delivery)));
+  for (const result of results) if (result.status === 'fulfilled') summary[result.value] += 1;
+  const failure = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+  if (failure) {
+    const error = failure.reason;
     logOperationalEvent({
       event: OPERATIONAL_EVENTS.webhookWorkerFailed,
       severity: 'error',

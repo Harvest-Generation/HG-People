@@ -1,3 +1,4 @@
+import { churchDatePlusDays } from '@/lib/church-time';
 import { createServiceClient } from '@/lib/supabase/server';
 import { sendEventConfirmationEmail } from '@/lib/email/send-confirmation';
 import { recordOperationalIncident, resolveOperationalIncidents } from '@/lib/observability/incidents';
@@ -170,9 +171,7 @@ export async function approveRegistration(
         
       let dueDate = null;
       if (firstStep.default_days_to_complete) {
-        const d = new Date();
-        d.setDate(d.getDate() + firstStep.default_days_to_complete);
-        dueDate = d.toISOString().split('T')[0];
+        dueDate = churchDatePlusDays(firstStep.default_days_to_complete);
       }
 
       const { error: cardInsertError } = await supabase.from('workflow_cards').insert({
@@ -183,7 +182,8 @@ export async function approveRegistration(
         due_date: dueDate,
         notes: `Added automatically via event registration: ${registration.event.name}`,
       });
-      if (cardInsertError) {
+      // 23505: a concurrent approval already added them (one open card per person per workflow).
+      if (cardInsertError && cardInsertError.code !== '23505') {
         logOperationalEvent({
           event: OPERATIONAL_EVENTS.registrationApprovalFailed,
           severity: 'error',

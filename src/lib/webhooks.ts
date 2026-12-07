@@ -251,6 +251,9 @@ async function persistDeliveryState(
     .update(values)
     .eq('id', delivery.id)
     .eq('church_id', delivery.church_id)
+    // Only the worker still holding this claim may record the outcome.
+    .eq('status', 'processing')
+    .eq('attempt_count', delivery.attempt_count)
   if (error) throw error
 }
 
