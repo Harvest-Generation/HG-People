@@ -33,9 +33,11 @@ export async function proxy(request: NextRequest) {
     }
   )
 
-  // Validate the session with Supabase instead of trusting cookie contents.
-  // This prevents stale local/cloud cookies from reaching protected layouts.
-  const { data: { user } } = await supabase.auth.getUser()
+  // Verify the session JWT's signature instead of trusting cookie contents. With asymmetric
+  // signing keys this is local (no Auth round trip); otherwise supabase-js falls back to
+  // asking the Auth server. Pages still run the full getUser() check in requireTenantContext.
+  const { data: claimsData } = await supabase.auth.getClaims()
+  const user = claimsData?.claims.sub ? { id: claimsData.claims.sub } : null
 
   // If trying to access protected route without a valid user
   if (!user) {
