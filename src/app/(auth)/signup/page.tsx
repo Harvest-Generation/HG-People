@@ -22,7 +22,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <AlertCircle className="h-6 w-6 text-red-600" />
           </div>
-          <CardTitle className="text-2xl font-bold tracking-[-0.035em]">
+          <CardTitle className="text-2xl font-normal tracking-[-0.02em]">
             Invalid Invitation
           </CardTitle>
           <CardDescription className="text-base">
