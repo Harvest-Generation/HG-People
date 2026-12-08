@@ -20,10 +20,12 @@ type SmartListRecord = Omit<List, 'filters'> & {
 export function SmartListDetail({
   list,
   people,
+  total,
   tags,
 }: {
   list: SmartListRecord;
   people: ListPerson[];
+  total: number;
   tags: ListTag[];
 }) {
   const { canManage } = useAdminPermissions();
@@ -79,7 +81,10 @@ export function SmartListDetail({
         <div>
           <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Smart list</div>
           <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-slate-950">{list.name}</h2>
-          <p className="mt-2 text-sm text-slate-500">{people.length} matching people · updates automatically</p>
+          <p className="mt-2 text-sm text-slate-500">
+            {total.toLocaleString('en-MY')} matching people · updates automatically
+            {total > people.length && ` · showing the first ${people.length.toLocaleString('en-MY')}, export to see everyone`}
+          </p>
         </div>
         <div className="flex flex-col gap-2 sm:flex-row">
           {canManage && (

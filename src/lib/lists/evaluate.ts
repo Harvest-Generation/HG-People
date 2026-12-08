@@ -5,11 +5,12 @@ import {
   SmartListRule,
 } from '@/lib/types';
 import { addSignedPhotoUrls } from '@/lib/people/photos';
+import { fetchAllRows } from '@/lib/supabase/fetch-all';
 
 export async function evaluateSmartList(
   filters: SmartListFilters,
   churchId: string,
-  options: { limit?: number; offset?: number } = {}
+  options: { limit?: number; offset?: number; withPhotos?: boolean } = {}
 ): Promise<{ people: PersonSummary[]; total: number }> {
   const supabase = createServiceClient();
 
@@ -18,71 +19,20 @@ export async function evaluateSmartList(
     return { people: [], total: 0 };
   }
 
-  // To build an OR query in Supabase via PostgREST, we have to construct an or string.
-  // We can also just use the query builder properly.
-  // Actually, for complex queries with joins (like tag includes), PostgREST `or` is very tricky.
-  // A robust way is to build the query.
-  
-  let query = supabase
-    .from('people')
-    .select('id, display_id, first_name, last_name, email, phone, status, campus, photo_url, photo_path, created_at, updated_at', { count: 'exact' })
-    .eq('church_id', churchId);
-
-  // If AND, we can just chain filters.
-  // If OR, it's more complicated. Let's build a postgrest OR string for simple fields.
-  if (filters.operator === 'AND') {
-    for (const rule of filters.rules) {
-      if (rule.field === 'status') {
-        if (rule.op === 'is') query = query.eq('status', rule.value);
-        if (rule.op === 'is_not') query = query.neq('status', rule.value);
-      }
-      if (rule.field === 'campus') {
-        if (rule.op === 'is') query = query.eq('campus', rule.value);
-        if (rule.op === 'is_not') query = query.neq('campus', rule.value);
-        if (rule.op === 'contains') query = query.ilike('campus', `%${rule.value}%`);
-      }
-      if (rule.field === 'gender') {
-        if (rule.op === 'is') query = query.eq('gender', rule.value);
-      }
-      if (rule.field === 'created_at') {
-        if (rule.op === 'within_last_days') {
-          const d = new Date(Date.now() - parseInt(rule.value ?? '0') * 86400000).toISOString();
-          query = query.gte('created_at', d);
-        }
-        if (rule.op === 'is_before') query = query.lt('created_at', rule.value);
-        if (rule.op === 'is_after') query = query.gt('created_at', rule.value);
-      }
-      if (rule.field === 'has_no_email') {
-        query = query.is('email', null);
-      }
-      // For tags:
-      // tag includes -> we can use inner join if it's the only one, or use a subquery string if supported.
-      // Supabase JS doesn't support WHERE id IN (SELECT ...) easily without RPC.
-      // But we can fetch matching IDs first, OR we can use foreign tables.
-      // Since `AND` means all must be true, if there are tag filters, we might have to filter by ID.
-    }
-  }
-
-  // Given Supabase PostgREST limits with complex ORs and subqueries for relations, 
-  // the most robust way to evaluate a complex smart list is to fetch all people for the church
-  // and evaluate in memory, OR use an RPC. Since we want a pure JS solution as per standard Next.js,
-  // and church size might be a few thousand, we can do hybrid or just fetch people with their tags.
-  // For production with 100k people, you'd use a plpgsql function.
-  // Let's implement a robust JS evaluation for now, fetching all relevant data.
-  // For preview/eval, we'll fetch all people for the church with tags, then filter.
-
+  // shortcut: rules are evaluated in memory over every person (paged reads). Fine for a few
+  // tens of thousands of people; move to a SQL function if a church grows far past that.
   // Fetch all people with tags for this church
-  const { data: allPeople, error } = await supabase
+  const allPeople = await fetchAllRows((from, to) => supabase
     .from('people')
     .select(`
       id, display_id, first_name, last_name, email, phone, status, campus, gender, created_at, updated_at, photo_url, photo_path,
       person_tags!person_tags_church_person_fk(tag_id)
     `)
-    .eq('church_id', churchId);
-
-  if (error || !allPeople) {
-    throw new Error('Failed to evaluate list: ' + (error?.message || ''));
-  }
+    .eq('church_id', churchId)
+    .order('last_name')
+    .order('first_name')
+    .order('id')
+    .range(from, to));
 
   const matched = allPeople.filter(person => {
     const personTags = person.person_tags?.map(
@@ -158,7 +108,7 @@ export async function evaluateSmartList(
     updated_at: p.updated_at,
   })) as PersonSummary[];
 
-  const signedPeople = await addSignedPhotoUrls(resultPeople, churchId);
+  const signedPeople = options.withPhotos === false ? resultPeople : await addSignedPhotoUrls(resultPeople, churchId);
 
   return {
     people: signedPeople,

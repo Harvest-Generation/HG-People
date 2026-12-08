@@ -10,6 +10,8 @@ type PublicRateLimitOptions = {
   limit: number;
   windowSeconds: number;
   error: string;
+  /** Who is being limited. Defaults to the client IP; pass e.g. an email to limit per person. */
+  subject?: string;
 };
 
 type RateLimitRpcResult = {
@@ -53,7 +55,7 @@ export async function enforcePublicRateLimit(
   options: PublicRateLimitOptions
 ): Promise<NextResponse | null> {
   const supabase = createServiceClient();
-  const subject = `${clientIp(request)}:${options.scope}`;
+  const subject = `${options.subject ?? clientIp(request)}:${options.scope}`;
 
   const { data, error } = await supabase
     .rpc('consume_public_rate_limit', {
