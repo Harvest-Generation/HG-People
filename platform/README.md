@@ -12,6 +12,8 @@ Design: [HG Platform Architecture Proposal](https://claude.ai/artifact/Cud54DziB
 > their own schemas by People's migrations `054`–`058`, which are this folder's files joined
 > unchanged (the `people` schema and People's search_path pin are left out). After changing a
 > file here, regenerate the matching `05x` file. The full chain below is kept for reference.
+> `059` is hand-written on top: it fixes the Claims functions that `supabase db lint` flags.
+> Make the same fixes in the HG-Claims repo, or they come back the next time 055 is regenerated.
 
 ## What is in here
 
