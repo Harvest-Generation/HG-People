@@ -90,7 +90,7 @@ export function RoomsManager({ initialRooms }: { initialRooms: Room[] }) {
               <button type="button" className="workspace-button workspace-icon-button size-10 p-0" aria-label={`Move ${room.name} up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={16} /></button>
               <button type="button" className="workspace-button workspace-icon-button size-10 p-0" aria-label={`Move ${room.name} down`} disabled={index === rooms.length - 1} onClick={() => move(index, 1)}><ArrowDown size={16} /></button>
               <button type="button" className="workspace-button workspace-icon-button size-10 p-0" aria-label={`Edit ${room.name}`} onClick={() => open(room)}><Pencil size={16} /></button>
-              <button type="button" className="workspace-button" onClick={() => toggleActive(room)}>{room.is_active ? 'Deactivate' : 'Activate'}</button>
+              <button type="button" className="workspace-button" aria-label={`${room.is_active ? 'Deactivate' : 'Activate'} ${room.name}`} onClick={() => toggleActive(room)}>{room.is_active ? 'Deactivate' : 'Activate'}</button>
             </div>
           </li>
         ))}

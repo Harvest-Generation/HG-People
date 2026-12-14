@@ -332,8 +332,9 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
                 <DialogFooter className="flex-wrap gap-2">
                   {mode === 'view' ? (
                     <>
-                      <button type="button" className="workspace-button" onClick={() => setMode('cancel')}>Cancel booking</button>
-                      <button type="button" className="workspace-button" onClick={() => setMode('move')}>Change room or time</button>
+                      <button key="cancel-mode" type="button" className="workspace-button" onClick={() => setMode('cancel')}>Cancel booking</button>
+                      {/* Keys stop React reusing this button as the submit button below, which would submit on the same click. */}
+                      <button key="move-mode" type="button" className="workspace-button" onClick={() => setMode('move')}>Change room or time</button>
                       {selected.status === 'pending' && (
                         <>
                           <button type="button" className="workspace-button" onClick={() => { setNote(''); setDecision({ booking: selected, decision: 'decline' }); }}>Decline</button>
@@ -343,9 +344,9 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
                     </>
                   ) : (
                     <>
-                      <button type="button" className="workspace-button" onClick={() => { setMode('view'); setClashes([]); }}>Back</button>
+                      <button key="back" type="button" className="workspace-button" onClick={() => { setMode('view'); setClashes([]); }}>Back</button>
                       {mode === 'move' ? (
-                        <button type="submit" form="move-booking" className="workspace-button" data-primary disabled={busy}>{busy ? 'Saving…' : 'Save change'}</button>
+                        <button key="save-move" type="submit" form="move-booking" className="workspace-button" data-primary disabled={busy}>{busy ? 'Saving…' : 'Save change'}</button>
                       ) : (
                         <button type="button" className="workspace-button" data-primary disabled={busy}
                           onClick={() => run(() => sendJson(`/api/admin/room-bookings/${selected.id}`, 'PATCH', { action: 'cancel', note: note || null }),
