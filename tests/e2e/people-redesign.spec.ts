@@ -202,6 +202,7 @@ test('workspace navigation and directory fit the five target widths', async ({ p
   for (const [path, heading] of <[string, string | RegExp][]>[
     ['/dashboard', /^Good (morning|afternoon|evening)$/], ['/workflows', 'Follow-ups'], ['/workflows?view=boards', 'Follow-ups'],
     ['/events', 'Events'], ['/lists', 'Lists'], ['/settings', 'General settings'], ['/people/new', 'Add person'],
+    ['/bookings', 'Room bookings'], ['/settings/rooms', 'Rooms'],
   ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1, name: heading, exact: true })).toBeVisible();

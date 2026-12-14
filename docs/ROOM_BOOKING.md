@@ -54,16 +54,21 @@ Abuse protection uses the same rate limits as other public forms (per IP, then p
 
 ## Admin
 
+Screens: **Rooms** in the sidebar (`/bookings`) and **Settings → Rooms** (`/settings/rooms`).
+API: `/api/admin/rooms`, `/api/admin/rooms/[id]`, `/api/admin/room-bookings`,
+`/api/admin/room-bookings/[id]` (move or cancel) and `/api/admin/room-bookings/[id]/decision`.
+
 - **Calendar view:** rooms on one calendar, with bookings and onsite events, coloured by
   status.
 - **Approval queue:** approve or decline, with an optional note. The requester is emailed
   either way.
 - **Override:** an admin can change a booking's room or time, or cancel it, and the
-  requester is emailed. This is how an event gets priority.
+  requester is emailed. This is how an event gets priority. A booking that belongs to an event
+  can't be changed from the calendar; edit the event instead.
 - **Staff bookings:** an admin can book rooms directly, already confirmed, including
-  repeat bookings (weekly or every N weeks until a date). A repeat booking creates one
-  booking per date sharing a `series_id`. If any date clashes, the admin sees which
-  dates clash before saving.
+  repeat bookings (every 1–4 weeks until a date, at most 52 dates). A repeat booking
+  creates one booking per date sharing a `series_id`. A series is all or nothing: if any
+  date clashes, nothing is saved and every clashing date is listed.
 - **Closures:** block a room for maintenance or a holiday.
 - **Audit:** every approval, decline, override and closure goes into `audit_log`.
 - **Permissions:** owners and admins manage bookings and rooms. Other staff can view the

@@ -23,8 +23,10 @@ export default async function SettingsLayout({ children }: { children: ReactNode
     isPlatformAdmin || role === 'owner' || role === 'admin';
   const canAccessHgLink = canViewSubmissions(role, isPlatformAdmin);
   const hgLinkNav = canAccessHgLink ? [{ name: 'HG Link', href: '/settings/hg-link' }] : [];
+  // Rooms and developer tools are for owners and admins only.
+  const roomsNav = canAccessDeveloperTools ? [{ name: 'Rooms', href: '/settings/rooms' }] : [];
   const navItems = canAccessDeveloperTools
-    ? [...baseSettingsNav.slice(0, 4), ...hgLinkNav, ...developerSettingsNav, ...baseSettingsNav.slice(4)]
+    ? [...baseSettingsNav.slice(0, 4), ...roomsNav, ...hgLinkNav, ...developerSettingsNav, ...baseSettingsNav.slice(4)]
     : [...baseSettingsNav.slice(0, 4), ...hgLinkNav, ...baseSettingsNav.slice(4)];
 
   return (
