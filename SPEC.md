@@ -297,6 +297,20 @@ to that church inside the transaction, returning `form_not_found` without
 changing the live revision. This changes the service-only publish RPC contract
 to require `p_expected_content JSONB`; it adds no tables or content fields.
 
+## Room Booking
+
+<!-- AGENT: ARCHITECT -->
+
+Full rules: `docs/ROOM_BOOKING.md`. Migration 060 adds `rooms` (seeded: Foyer, Main
+Hall, KidsGen Hall, Hospitality Room), `room_bookings` (public, event, admin and
+closure bookings with statuses held/pending/confirmed/declined/cancelled) and
+`room_booking_rooms` (one row per booked room). An exclusion constraint on
+`room_booking_rooms` makes double bookings impossible, including a 30-minute cleanup
+gap. Public holds last 15 minutes. All writes go through the service-only RPCs
+`create_room_booking` and `change_room_booking_slot`. Events gain `venue_type`
+(onsite/offsite); onsite events own one confirmed booking. Confirmed bookings and
+published events carry one-way Google Calendar sync state (`google_sync_needed`).
+
 ---
 
 ## The Multi-Tenant Pivot
