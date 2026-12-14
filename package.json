@@ -19,6 +19,7 @@
     "test:integration:tenant-fks": "node --test tests/integration/tenant-fk-audit.test.mjs",
     "test:integration:tenant-foreign-keys": "node --test tests/integration/tenant-foreign-keys.test.mjs",
     "test:integration:events": "node --test tests/integration/event-registration.test.mjs",
+    "test:integration:room-booking": "node --test tests/integration/room-booking.test.mjs",
     "test:integration:missing-persons-cron": "node --test tests/integration/missing-persons-cron.test.mjs",
     "test:integration:operational-observability": "node --test tests/integration/operational-observability.test.mjs",
     "test:integration:performance": "node --test tests/integration/performance-refactor.test.mjs",
