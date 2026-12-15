@@ -154,7 +154,9 @@ test('public connect form creates idempotent tag and workflow side effects', asy
       .single(),
     'Unable to read connect-form person'
   );
-  expect(retryResult.person_id).toBe(person.id);
+  expect(retryResult.success).toBe(true);
+  expect(retryResult).not.toHaveProperty('person_id');
+  expect(retryResult).not.toHaveProperty('found');
   expect(
     await requireCount(
       tenant.admin

@@ -197,9 +197,9 @@ after(async () => {
   if (receiver) receiver.close();
 });
 
-test('worker requires POST and a valid configured secret', async () => {
+test('worker requires a valid configured secret for GET (Vercel Cron) and POST', async () => {
   const getRes = await fetch(`${baseUrl}/api/cron/webhook-deliveries`);
-  assert.equal(getRes.status, 405);
+  assert.equal(getRes.status, 401);
 
   const invalid = await runWorker({ batch_size: 1 }, 'Bearer wrong');
   assert.equal(invalid.response.status, 401);

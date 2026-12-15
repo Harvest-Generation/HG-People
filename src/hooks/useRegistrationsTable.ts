@@ -135,13 +135,22 @@ export function useRegistrationsTable(
     updateLoading(ids, true);
     
     try {
-      const response = await fetch('/api/admin/registrations/bulk-approve', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids }),
-      });
-      if (!response.ok) throw new Error('Bulk approve failed');
-      toast.success(`Approved ${ids.length} registrations`);
+      // The server approves at most 50 per request; send bigger selections in batches.
+      let approved = 0;
+      let failed = 0;
+      for (let i = 0; i < ids.length; i += 50) {
+        const response = await fetch('/api/admin/registrations/bulk-approve', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: ids.slice(i, i + 50) }),
+        });
+        if (!response.ok) throw new Error(approved ? `Approved ${approved}, then bulk approval failed` : 'Bulk approve failed');
+        const { data } = await response.json();
+        approved += data.approved;
+        failed += data.failed;
+      }
+      if (failed) toast.warning(`Approved ${approved} registrations; ${failed} could not be approved`);
+      else toast.success(`Approved ${approved} registrations`);
       router.refresh();
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Bulk approval failed');

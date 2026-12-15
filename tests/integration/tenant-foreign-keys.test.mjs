@@ -328,7 +328,8 @@ test('service-role cross-tenant inserts fail at composite FK constraints', async
   }, 'Church A event with Church B target workflow');
   await expectInsertRejected('workflow_cards', { church_id: churchA.id, person_id: personB.id, workflow_id: workflowA.id, current_step_id: stepA.id }, 'Church A workflow card with Church B person');
   await expectInsertRejected('workflow_cards', { church_id: churchA.id, person_id: personA.id, workflow_id: workflowB.id }, 'Church A workflow card with Church B workflow');
-  await expectInsertRejected('workflow_cards', { church_id: churchA.id, person_id: personA.id, workflow_id: workflowA.id, current_step_id: stepB.id }, 'Church A workflow card with Church B step');
+  // Completed, so the one-open-card-per-person index (053) doesn't reject it before the FK check.
+  await expectInsertRejected('workflow_cards', { church_id: churchA.id, person_id: personA.id, workflow_id: workflowA.id, current_step_id: stepB.id, completed_at: new Date().toISOString() }, 'Church A workflow card with Church B step');
   await expectInsertRejected('list_people', { church_id: churchA.id, list_id: listB.id, person_id: personA.id }, 'Church A list membership with Church B list');
   await expectInsertRejected('list_people', { church_id: churchA.id, list_id: listA.id, person_id: personB.id }, 'Church A list membership with Church B person');
   await expectInsertRejected('event_registrations', {

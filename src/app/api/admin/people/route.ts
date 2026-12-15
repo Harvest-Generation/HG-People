@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import {
   adminApiError,
   requireTenantContext,
@@ -112,9 +112,9 @@ export async function POST(request: Request) {
       if (tagsError) throw tagsError;
 
       // Trigger workflow automations async
-      triggerWorkflowsForTags(church_id, person_id, tags).catch((err) => {
+      after(() => triggerWorkflowsForTags(church_id, person_id, tags).catch((err) => {
         console.error('Failed to trigger tag workflows:', err);
-      });
+      }));
     }
 
     // 4. Insert custom fields

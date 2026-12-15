@@ -211,12 +211,14 @@ export async function handleConnectFormSubmit(
       });
     }
 
-    // Public response never echoes answers; only the minimum needed by the client.
-    return NextResponse.json(
-      result.success
-        ? { success: true, found: result.found, idempotency_key: result.idempotency_key, person_id: result.person_id }
-        : result
-    );
+    if (!result.success) {
+      console.error('Connect form error: unexpected result code', result.code ?? 'none');
+      return NextResponse.json({ error: 'An error occurred submitting the form' }, { status: 500 });
+    }
+
+    // Anonymous callers learn nothing about who is already in the church: no "found",
+    // no person id. Only what the client needs to retry safely.
+    return NextResponse.json({ success: true, idempotency_key: result.idempotency_key });
   } catch (error: unknown) {
     console.error('Connect form error:', error instanceof Error ? error.message : 'unknown');
     return NextResponse.json(

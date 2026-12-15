@@ -1,3 +1,4 @@
+import { churchDatePlusDays } from '@/lib/church-time';
 import { createServiceClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
 import { dispatchWebhook } from '@/lib/webhooks';
@@ -58,9 +59,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         .single();
 
       if (step?.default_days_to_complete) {
-        const d = new Date();
-        d.setDate(d.getDate() + step.default_days_to_complete);
-        dueDate = d.toISOString().split('T')[0];
+        dueDate = churchDatePlusDays(step.default_days_to_complete);
       } else {
         dueDate = null;
       }
