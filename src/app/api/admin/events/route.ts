@@ -5,6 +5,8 @@ import {
   requireTenantContext,
 } from '@/lib/tenant-context';
 import { recordAuditLog } from '@/lib/audit-log';
+import { eventVenueSchema } from '@/lib/rooms/shared';
+import { eventRoomsLabel, syncEventBooking } from '@/lib/rooms/server';
 
 export async function GET() {
   try {
@@ -31,7 +33,11 @@ export async function POST(request: Request) {
     });
     const supabase = await createClient();
 
-    const body = await request.json();
+    const { room_ids, whole_church, ...body } = await request.json();
+    const venue = eventVenueSchema.safeParse({ venue_type: body.venue_type, room_ids, whole_church });
+    if (!venue.success) return NextResponse.json({ error: 'Invalid venue or rooms' }, { status: 400 });
+    const rooms = { room_ids: venue.data.room_ids ?? [], whole_church: venue.data.whole_church ?? false };
+    if (body.venue_type === 'onsite') body.location = await eventRoomsLabel(churchId, rooms);
     let slug = body.slug;
 
     // Validate slug uniqueness
@@ -63,6 +69,19 @@ export async function POST(request: Request) {
       .single();
 
     if (error) throw error;
+
+    // The event row must exist before its booking (foreign key), so a clash removes it again.
+    let bookingError: Response | null;
+    try {
+      bookingError = await syncEventBooking(churchId, data, rooms, user.id);
+    } catch (syncError) {
+      await supabase.from('events').delete().eq('id', data.id).eq('church_id', churchId);
+      throw syncError;
+    }
+    if (bookingError) {
+      await supabase.from('events').delete().eq('id', data.id).eq('church_id', churchId);
+      return bookingError;
+    }
 
     await recordAuditLog({
       churchId,

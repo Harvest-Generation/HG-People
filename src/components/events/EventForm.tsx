@@ -12,13 +12,18 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Upload, Loader2, Image as ImageIcon, QrCode, AlertCircle } from 'lucide-react';
 import { renderSafeMarkdown } from '@/lib/safe-markdown';
 import { useEventForm } from '@/hooks/events/useEventForm';
+import { formatChurchRange, type EventRooms, type Room } from '@/lib/rooms/shared';
 
 interface EventFormProps {
   event?: Event;
   workflows?: { id: string; name: string }[];
+  /** Active rooms, for the onsite picker. */
+  rooms: Pick<Room, 'id' | 'name'>[];
+  /** The rooms the event has booked now. */
+  eventRooms?: EventRooms;
 }
 
-export function EventForm({ event, workflows }: EventFormProps) {
+export function EventForm({ event, workflows, rooms, eventRooms }: EventFormProps) {
   const {
     form,
     isEdit,
@@ -29,11 +34,15 @@ export function EventForm({ event, workflows }: EventFormProps) {
     qrUrl,
     handleFileSelect,
     onSubmit,
-  } = useEventForm(event);
+    clashes,
+  } = useEventForm(event, eventRooms);
 
   const { register, handleSubmit, control, watch, formState: { errors } } = form;
   const watchDescription = watch('description');
   const watchPrice = watch('price');
+  const watchVenue = watch('venue_type');
+  const watchWholeChurch = watch('whole_church');
+  const watchRoomIds = watch('room_ids');
 
   return (
     <div className="space-y-5 [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-xl">
@@ -92,23 +101,100 @@ export function EventForm({ event, workflows }: EventFormProps) {
               </Tabs>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <fieldset className="space-y-3">
+              <legend className="text-sm font-medium mb-1">Where is it? <span className="text-red-500">*</span></legend>
+              <Controller
+                control={control}
+                name="venue_type"
+                render={({ field }) => (
+                  <RadioGroup value={field.value ?? null} onValueChange={field.onChange} className="grid gap-3 sm:grid-cols-2">
+                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors has-[[data-checked]]:border-emerald-500 has-[[data-checked]]:bg-emerald-500/5">
+                      <RadioGroupItem value="onsite" />
+                      <span>
+                        <span className="block font-semibold text-foreground">Onsite</span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">Books church rooms for the event&apos;s time.</span>
+                      </span>
+                    </label>
+                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors has-[[data-checked]]:border-emerald-500 has-[[data-checked]]:bg-emerald-500/5">
+                      <RadioGroupItem value="offsite" />
+                      <span>
+                        <span className="block font-semibold text-foreground">Outside the church</span>
+                        <span className="mt-0.5 block text-sm text-muted-foreground">Enter the address. No rooms are booked.</span>
+                      </span>
+                    </label>
+                  </RadioGroup>
+                )}
+              />
+              {errors.venue_type && <p className="text-xs text-destructive">{errors.venue_type.message as string}</p>}
+
+              {watchVenue === 'onsite' && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium">Rooms</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 sm:col-span-2 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/5">
+                      <input type="checkbox" className="size-4 accent-emerald-700" {...register('whole_church')} />
+                      <span className="font-medium">Whole church</span>
+                      <span className="text-sm text-muted-foreground">every room</span>
+                    </label>
+                    {rooms.map((room) => (
+                      <label key={room.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
+                        <input
+                          type="checkbox"
+                          className="size-4 accent-emerald-700"
+                          value={room.id}
+                          disabled={watchWholeChurch}
+                          checked={watchWholeChurch || watchRoomIds.includes(room.id)}
+                          onChange={(change) => form.setValue(
+                            'room_ids',
+                            change.target.checked ? [...watchRoomIds, room.id] : watchRoomIds.filter((id) => id !== room.id),
+                            { shouldValidate: form.formState.isSubmitted },
+                          )}
+                        />
+                        {room.name}
+                      </label>
+                    ))}
+                  </div>
+                  {errors.room_ids && <p className="text-xs text-destructive">{errors.room_ids.message as string}</p>}
+                  <p className="text-xs text-muted-foreground">Rooms stay booked for 30 minutes after the event ends, for cleanup.</p>
+                </div>
+              )}
+
+              {watchVenue === 'offsite' && (
+                <div>
+                  <label htmlFor="event-location" className="text-sm font-medium mb-1 block">Address</label>
+                  <Input id="event-location" {...register('location')} className="rounded-xl" placeholder="e.g. Camp site address or Zoom link" />
+                </div>
+              )}
+            </fieldset>
+
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="text-sm font-medium mb-1 block">Location</label>
-                <Input {...register('location')} className="rounded-xl" placeholder="e.g. Main Hall or Zoom Link" />
+                <label htmlFor="event-start" className="text-sm font-medium mb-1 block">Start <span className="text-red-500">*</span></label>
+                <Input id="event-start" type="datetime-local" {...register('start_at')} className="rounded-xl" />
+                {errors.start_at && <p className="text-xs text-destructive mt-1">{errors.start_at.message as string}</p>}
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="text-sm font-medium mb-1 block">Start <span className="text-red-500">*</span></label>
-                  <Input type="datetime-local" {...register('start_at')} className="rounded-xl" />
-                  {errors.start_at && <p className="text-xs text-destructive mt-1">{errors.start_at.message as string}</p>}
-                </div>
-                <div>
-                  <label className="text-sm font-medium mb-1 block">End</label>
-                  <Input type="datetime-local" {...register('end_at')} className="rounded-xl" />
-                </div>
+              <div>
+                <label htmlFor="event-end" className="text-sm font-medium mb-1 block">
+                  End {watchVenue === 'onsite' && <span className="text-red-500">*</span>}
+                </label>
+                <Input id="event-end" type="datetime-local" {...register('end_at')} className="rounded-xl" />
+                {errors.end_at && <p className="text-xs text-destructive mt-1">{errors.end_at.message as string}</p>}
               </div>
             </div>
+
+            {clashes.length > 0 && (
+              <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+                <p className="font-medium">These rooms are already booked:</p>
+                <ul className="mt-1 list-disc pl-5">
+                  {clashes.map((clash) => (
+                    <li key={`${clash.booking_id}-${clash.room_id}`}>
+                      {clash.room_name}: {formatChurchRange(clash.start_at, clash.end_at)}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2">Pick other rooms or another time, or move the other booking on the <a href="/bookings" className="font-medium underline">Rooms</a> page first.</p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
