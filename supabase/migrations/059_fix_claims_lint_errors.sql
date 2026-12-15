@@ -2050,3 +2050,30 @@ BEGIN
  END IF;
  RETURN jsonb_build_object('id',cid);
 END $function$;
+
+-- Row Level Security: policies that anon can never pass become signed-in only.
+-- Many Shepherd (and some storage) policies have no role, so they also apply to anon,
+-- yet they call lms/claims functions that anon may not execute. On Postgres 17.6 an
+-- anonymous request that reaches one (for example any anonymous storage upload, in
+-- any bucket) crashes the database backend and restarts every connection; on newer
+-- versions it fails with "permission denied" instead of a plain RLS refusal. Those
+-- functions are false for anon anyway, so limiting the policies to authenticated
+-- changes no access. The same fix belongs in the Shepherd repo.
+DO $policies$
+DECLARE p record;
+BEGIN
+  FOR p IN
+    SELECT DISTINCT pol.schemaname, pol.tablename, pol.policyname
+    FROM pg_policies pol
+    CROSS JOIN LATERAL regexp_matches(
+      coalesce(pol.qual, '') || ' ' || coalesce(pol.with_check, ''),
+      '(lms|claims|claims_private)\.([a-z_]+)\(', 'g') AS m
+    JOIN pg_proc f ON f.proname = m[2] AND f.pronamespace = m[1]::regnamespace
+    WHERE pol.schemaname IN ('lms', 'claims', 'pos', 'storage')
+      AND pol.roles = '{public}'::name[]
+      AND NOT has_function_privilege('anon', f.oid, 'EXECUTE')
+  LOOP
+    EXECUTE format('ALTER POLICY %I ON %I.%I TO authenticated', p.policyname, p.schemaname, p.tablename);
+  END LOOP;
+END
+$policies$;
