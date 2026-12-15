@@ -39,7 +39,8 @@ test('registration remains usable across supported viewports and states', async 
   await expect(page.getByRole('alert').filter({ hasText: 'Required' }).first()).toBeVisible();
   await expectNoHorizontalOverflow(page);
 
-  for (let attempt = 0; attempt < 5; attempt += 1) {
+  // Use up the per-IP limit (60 per 10 minutes in the register route).
+  for (let attempt = 0; attempt < 60; attempt += 1) {
     const response = await request.post(`/api/public/events/${event.id}/register`, {
       data: {},
     });
