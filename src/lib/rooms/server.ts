@@ -3,7 +3,7 @@ import 'server-only';
 
 import { NextResponse } from 'next/server';
 import { createServiceClient } from '@/lib/supabase/server';
-import type { BookingConflict, RoomBookingView } from '@/lib/rooms/shared';
+import { sameEventSlot, type BookingConflict, type EventRooms, type RoomBookingView } from '@/lib/rooms/shared';
 
 type RpcResult = { booking_id?: string; room_ids?: string[]; error?: string; conflicts?: BookingConflict[] };
 
@@ -90,4 +90,67 @@ export async function roomNames(churchId: string, roomIds: string[]): Promise<st
     .order('sort_order');
   if (error) throw error;
   return (data ?? []).map((room) => room.name);
+}
+
+type EventBooking = EventRooms & { id: string; start_at: string; end_at: string };
+
+/** The event's active room booking, if it has one. */
+export async function loadEventBooking(churchId: string, eventId: string): Promise<EventBooking | null> {
+  const { data, error } = await createServiceClient()
+    .from('room_bookings')
+    .select('id, start_at, end_at, whole_church, room_booking_rooms(room_id)')
+    .eq('church_id', churchId)
+    .eq('event_id', eventId)
+    .in('status', ['held', 'pending', 'confirmed'])
+    .maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const { room_booking_rooms: rooms, ...booking } = data;
+  return { ...booking, room_ids: rooms.map((room) => room.room_id) };
+}
+
+type EventSlot = { id: string; name: string; venue_type: string | null; start_at: string; end_at: string | null };
+
+/**
+ * Makes an event's room booking match the event: books, moves or releases it.
+ * Returns an error response (bad input or a clash), or null when the rooms are in order.
+ */
+export async function syncEventBooking(churchId: string, event: EventSlot, rooms: EventRooms, userId: string | null): Promise<NextResponse | null> {
+  const supabase = createServiceClient();
+  const current = await loadEventBooking(churchId, event.id);
+
+  if (event.venue_type !== 'onsite') {
+    if (current) {
+      const { error } = await supabase.from('room_bookings')
+        .update({ status: 'cancelled', decided_by: userId, decided_at: new Date().toISOString(), decision_note: 'Event moved outside the church' })
+        .eq('church_id', churchId).eq('id', current.id);
+      if (error) throw error;
+    }
+    return null;
+  }
+  if (!event.end_at) return NextResponse.json({ error: 'An onsite event needs an end time' }, { status: 400 });
+  if (!rooms.whole_church && rooms.room_ids.length === 0) {
+    return NextResponse.json({ error: 'Pick at least one room, or Whole church' }, { status: 400 });
+  }
+
+  const slot = { ...rooms, start_at: event.start_at, end_at: event.end_at };
+  if (current && sameEventSlot(current, slot)) return null;
+
+  const { data, error } = current
+    ? await supabase.rpc('change_room_booking_slot', {
+      p_church_id: churchId, p_booking_id: current.id, p_room_ids: rooms.room_ids,
+      p_whole_church: rooms.whole_church, p_start: slot.start_at, p_end: slot.end_at,
+    })
+    : await supabase.rpc('create_room_booking', {
+      p_church_id: churchId, p_kind: 'event', p_status: 'confirmed', p_room_ids: rooms.room_ids,
+      p_whole_church: rooms.whole_church, p_start: slot.start_at, p_end: slot.end_at,
+      p_details: { purpose: event.name }, p_event_id: event.id, p_created_by: userId,
+    });
+  if (error) throw error;
+  return bookingRpcError(data as RpcResult);
+}
+
+/** What an onsite event shows as its location: the rooms it uses. */
+export async function eventRoomsLabel(churchId: string, rooms: EventRooms): Promise<string> {
+  return rooms.whole_church ? 'Whole church' : (await roomNames(churchId, rooms.room_ids)).join(', ');
 }
