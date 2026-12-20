@@ -1,6 +1,7 @@
 import { createServiceClient } from '@/lib/supabase/server';
 import { Topbar } from '@/components/layout/Topbar';
 import { EventForm } from '@/components/events/EventForm';
+import { loadEventBooking } from '@/lib/rooms/server';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -39,19 +40,22 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
     notFound();
   }
   
-  // Check if there are registrations to warn before deletion
-  const { count } = await supabase
-    .from('event_registrations')
-    .select('*', { count: 'exact', head: true })
-    .eq('event_id', event.id)
-    .eq('church_id', churchId);
-
-  const { data: workflows } = await supabase
-    .from('workflows')
-    .select('id, name')
-    .eq('church_id', churchId)
-    .eq('is_active', true)
-    .order('name');
+  const [{ count }, { data: workflows }, { data: rooms }, booking] = await Promise.all([
+    // Registrations, to warn before deletion
+    supabase
+      .from('event_registrations')
+      .select('*', { count: 'exact', head: true })
+      .eq('event_id', event.id)
+      .eq('church_id', churchId),
+    supabase
+      .from('workflows')
+      .select('id, name')
+      .eq('church_id', churchId)
+      .eq('is_active', true)
+      .order('name'),
+    supabase.from('rooms').select('id, name').eq('church_id', churchId).eq('is_active', true).order('sort_order'),
+    loadEventBooking(churchId, event.id),
+  ]);
 
   const hasRegistrations = (count || 0) > 0;
   
@@ -109,7 +113,12 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
       </Topbar>
 
       <div className="mx-auto max-w-6xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <EventForm event={event as Event} workflows={workflows || undefined} />
+        <EventForm
+          event={event as Event}
+          workflows={workflows || undefined}
+          rooms={rooms ?? []}
+          eventRooms={booking ?? undefined}
+        />
       </div>
     </>
   );

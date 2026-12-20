@@ -54,16 +54,21 @@ Abuse protection uses the same rate limits as other public forms (per IP, then p
 
 ## Admin
 
+Screens: **Rooms** in the sidebar (`/bookings`) and **Settings → Rooms** (`/settings/rooms`).
+API: `/api/admin/rooms`, `/api/admin/rooms/[id]`, `/api/admin/room-bookings`,
+`/api/admin/room-bookings/[id]` (move or cancel) and `/api/admin/room-bookings/[id]/decision`.
+
 - **Calendar view:** rooms on one calendar, with bookings and onsite events, coloured by
   status.
 - **Approval queue:** approve or decline, with an optional note. The requester is emailed
   either way.
 - **Override:** an admin can change a booking's room or time, or cancel it, and the
-  requester is emailed. This is how an event gets priority.
+  requester is emailed. This is how an event gets priority. A booking that belongs to an event
+  can't be changed from the calendar; edit the event instead.
 - **Staff bookings:** an admin can book rooms directly, already confirmed, including
-  repeat bookings (weekly or every N weeks until a date). A repeat booking creates one
-  booking per date sharing a `series_id`. If any date clashes, the admin sees which
-  dates clash before saving.
+  repeat bookings (every 1–4 weeks until a date, at most 52 dates). A repeat booking
+  creates one booking per date sharing a `series_id`. A series is all or nothing: if any
+  date clashes, nothing is saved and every clashing date is listed.
 - **Closures:** block a room for maintenance or a holiday.
 - **Audit:** every approval, decline, override and closure goes into `audit_log`.
 - **Permissions:** owners and admins manage bookings and rooms. Other staff can view the
@@ -74,9 +79,16 @@ Abuse protection uses the same rate limits as other public forms (per IP, then p
 - Event create and edit asks **Onsite** or **Outside the church**.
 - **Onsite** picks rooms (or Whole church) from the same picker. Saving creates a
   confirmed `event` booking for the event's start and end, which makes the end time
-  required. Changing the event's time or rooms moves its booking. Deleting or closing
-  the event releases it. If the slot is taken, the save fails and names the clash.
+  required. Changing the event's time or rooms moves its booking. Deleting the event,
+  or moving it outside the church, releases it. Closing an event only closes
+  registration, so it keeps its rooms. If the slot is taken, the save fails, names the
+  clash and changes nothing. A new event is not created at all.
+- An onsite event's `location` is set to its room names ("Main Hall, Foyer" or
+  "Whole church"), so public pages show where it is.
 - **Outside the church** keeps the existing free-text address in `location`.
+- Events made before room booking have no `venue_type`; the form treats them as
+  outside the church until someone picks Onsite. A duplicated event copies the
+  venue but books no rooms, and gets its own Google event.
 
 ## HG Link
 
