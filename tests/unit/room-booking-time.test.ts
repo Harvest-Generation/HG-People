@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addDays, bookingChangeSchema, churchDateTimeToIso, churchWeekStart, isoToChurchDateTime,
-  MAX_REPEAT_OCCURRENCES, repeatOccurrences, staffBookingSchema,
+  MAX_REPEAT_OCCURRENCES, repeatOccurrences, sameEventSlot, staffBookingSchema,
 } from '../../src/lib/rooms/shared.ts';
 
 test('church time converts to and from UTC at +08:00', () => {
@@ -36,4 +36,14 @@ test('a booking needs rooms or Whole church, and an end after its start', () => 
   assert.equal(staffBookingSchema.safeParse({ ...base, whole_church: true, end_at: base.start_at }).success, false);
   assert.equal(bookingChangeSchema.safeParse({ action: 'cancel' }).success, true);
   assert.equal(bookingChangeSchema.safeParse({ action: 'move', start_at: base.start_at, end_at: base.end_at }).success, false);
+});
+
+test('an event booking only moves when its time or rooms change', () => {
+  const booking = { start_at: '2026-12-20T02:00:00.000Z', end_at: '2026-12-20T04:00:00.000Z', whole_church: false, room_ids: ['a', 'b'] };
+  assert.ok(sameEventSlot(booking, { ...booking, start_at: '2026-12-20T10:00:00+08:00', room_ids: ['b', 'a'] }));
+  assert.ok(!sameEventSlot(booking, { ...booking, end_at: '2026-12-20T05:00:00.000Z' }));
+  assert.ok(!sameEventSlot(booking, { ...booking, room_ids: ['a'] }));
+  assert.ok(!sameEventSlot(booking, { ...booking, whole_church: true }));
+  // Whole church resolves to every room, so its room list is not compared.
+  assert.ok(sameEventSlot({ ...booking, whole_church: true }, { ...booking, whole_church: true, room_ids: [] }));
 });

@@ -14,12 +14,15 @@ export default async function NewEventPage() {
   const { churchId } = await requireTenantContext({ requireManager: true });
   const supabase = createServiceClient();
 
-  const { data: workflows } = await supabase
-    .from('workflows')
-    .select('id, name')
-    .eq('church_id', churchId)
-    .eq('is_active', true)
-    .order('name');
+  const [{ data: workflows }, { data: rooms }] = await Promise.all([
+    supabase
+      .from('workflows')
+      .select('id, name')
+      .eq('church_id', churchId)
+      .eq('is_active', true)
+      .order('name'),
+    supabase.from('rooms').select('id, name').eq('church_id', churchId).eq('is_active', true).order('sort_order'),
+  ]);
 
   return (
     <>
@@ -32,7 +35,7 @@ export default async function NewEventPage() {
       </Topbar>
 
       <div className="mx-auto max-w-6xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <EventForm workflows={workflows || undefined} />
+        <EventForm workflows={workflows || undefined} rooms={rooms ?? []} />
       </div>
     </>
   );

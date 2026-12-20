@@ -141,6 +141,25 @@ export const bookingDecisionSchema = z.object({
   note: z.string().trim().max(2000).nullish(),
 });
 
+/** Venue fields sent with an event; room_ids and whole_church never reach the events table. */
+export const eventVenueSchema = z.object({
+  venue_type: z.enum(['onsite', 'offsite']).nullish(),
+  room_ids: z.array(z.string().uuid()).max(50).optional(),
+  whole_church: z.boolean().optional(),
+});
+
+export type EventRooms = { room_ids: string[]; whole_church: boolean };
+
+/** True when a booking already covers this time and these rooms, so it needs no move. */
+export function sameEventSlot(
+  booking: EventRooms & { start_at: string; end_at: string },
+  slot: EventRooms & { start_at: string; end_at: string },
+): boolean {
+  if (Date.parse(booking.start_at) !== Date.parse(slot.start_at) || Date.parse(booking.end_at) !== Date.parse(slot.end_at)) return false;
+  if (booking.whole_church || slot.whole_church) return booking.whole_church === slot.whole_church;
+  return [...booking.room_ids].sort().join() === [...slot.room_ids].sort().join();
+}
+
 export function formatChurchRange(startIso: string, endIso: string): string {
   const day = new Intl.DateTimeFormat('en-MY', { timeZone: CHURCH_TIME_ZONE, weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
   const time = new Intl.DateTimeFormat('en-MY', { timeZone: CHURCH_TIME_ZONE, hour: 'numeric', minute: '2-digit' });
