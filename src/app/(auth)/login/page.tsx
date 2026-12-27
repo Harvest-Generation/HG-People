@@ -122,7 +122,7 @@ export default function LoginPage() {
 
             {error && <div role="alert" className="rounded-xl bg-(--attention-bg) px-3.5 py-2.5 text-sm text-(--attention)">{error}</div>}
             
-            <Button type="submit" className="w-full" disabled={isLoading || !email || (loginMethod === 'password' && !password)}>
+            <Button type="submit" size="lg" className="w-full" disabled={isLoading || !email || (loginMethod === 'password' && !password)}>
               {isLoading ? 'Signing in…' : loginMethod === 'magic_link' ? 'Send magic link' : 'Sign in'}
             </Button>
 

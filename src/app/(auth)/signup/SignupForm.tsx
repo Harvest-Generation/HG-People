@@ -243,7 +243,7 @@ export function SignupForm({
           )}
 
           <Button
-            type="submit" className="w-full"
+            type="submit" size="lg" className="w-full"
             disabled={
               isLoading ||
               !firstName.trim() ||

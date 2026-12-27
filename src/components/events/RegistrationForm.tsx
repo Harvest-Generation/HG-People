@@ -239,7 +239,7 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
               </div>
             )}
 
-            <Button type="submit" aria-busy={isSubmitting} className="mt-4 w-full" disabled={isSubmitting}>
+            <Button type="submit" size="lg" aria-busy={isSubmitting} className="mt-4 w-full" disabled={isSubmitting}>
               {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
               {isFree ? 'Register' : 'Continue to Payment'}
             </Button>
@@ -310,7 +310,7 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
             </div>
 
             <Button
-              type="submit" 
+              type="submit" size="lg" 
               aria-busy={isSubmitting} className="w-full"
               disabled={!proofFile || !watchPaid || isSubmitting}
             >

@@ -112,7 +112,7 @@ export function SelfSignupForm() {
             </div>
             {error && <p className="text-center text-sm font-medium text-destructive">{error}</p>}
             <Button
-              type="submit"
+              type="submit" size="lg"
               disabled={isLoading} className="w-full"
             >
               {isLoading ? 'Creating account…' : 'Create account'}

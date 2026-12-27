@@ -144,7 +144,7 @@ export function PublicConnectForm({ submitPath, title }: { submitPath: string; t
         </p>
       )}
       <Button
-        type="submit"
+        type="submit" size="lg"
         disabled={isSubmitting}
         aria-busy={isSubmitting} className="w-full"
       >
