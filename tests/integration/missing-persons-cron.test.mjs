@@ -12,6 +12,7 @@ import {
   startNextDevServer,
   waitForNextDevServer,
 } from './next-test-server.mjs';
+import { testDatabaseUrl } from '../support/database-url.mjs';
 
 dotenv.config({ path: '.env.local', quiet: true });
 
@@ -20,9 +21,7 @@ const baseUrl = `http://127.0.0.1:${port}`;
 const cronSecret = `pulse-${crypto.randomBytes(16).toString('hex')}`;
 const suffix = `${Date.now()}-${crypto.randomBytes(4).toString('hex')}`;
 const fixedNow = new Date('2026-06-15T12:00:00.000Z');
-const databaseUrl =
-  process.env.TEST_DATABASE_URL ??
-  'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+const databaseUrl = testDatabaseUrl();
 
 const admin = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL,
