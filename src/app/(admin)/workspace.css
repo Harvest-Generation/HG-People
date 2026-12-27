@@ -99,9 +99,8 @@
   .workspace-dialog[open]::backdrop { opacity: 0; }
 }
 .workspace-dialog[data-side="left"] { --sheet-away: -100%; inset: 0 auto 0 0; inline-size: min(18rem, 86%); }
-@media (min-width: 640px) {
-  .workspace-dialog:not([data-side="left"]) { inset: .75rem .75rem .75rem auto; block-size: auto; border-radius: var(--radius-3xl); --sheet-away: calc(100% + .75rem); }
-}
+.workspace-dialog:not([data-side="left"]) { --gap: .5rem; inset: var(--gap) var(--gap) var(--gap) auto; inline-size: min(27.5rem, 100% - 2 * var(--gap)); block-size: auto; border-radius: var(--radius-3xl); --sheet-away: calc(100% + var(--gap)); }
+@media (min-width: 640px) { .workspace-dialog:not([data-side="left"]) { --gap: .75rem; } }
 @media (prefers-reduced-motion: reduce) {
   .workspace-dialog { --sheet-away: 0; opacity: 0; }
   .workspace-dialog[open] { opacity: 1; }

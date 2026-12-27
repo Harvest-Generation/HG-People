@@ -90,7 +90,7 @@ export default async function PeoplePage({
       />
       <PeopleFilters tags={tags} search={search} status={status} tag={tag} />
       <section className="workspace-panel" aria-label="Directory results">
-        <PanelHeader title={`${total.toLocaleString('en-MY')} ${total === 1 ? 'person' : 'people'}`} />
+        <PanelHeader title="Directory" description={`${total.toLocaleString('en-MY')} ${total === 1 ? 'person' : 'people'}`} />
         <PersonTable people={people} hrefForPreview={(id) => directoryHref(page, id)} />
         {!!people.length && (
           <nav className="directory-pagination" aria-label="People pagination">
