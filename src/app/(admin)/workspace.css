@@ -233,10 +233,12 @@ html:has(.workspace-dialog[open]), body:has(.workspace-dialog[open]) { overflow:
 .workspace-row-link { font-weight: 600; }
 .workspace-row-link:hover { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
 .workspace-attention { background: var(--attention-bg); color: var(--attention); padding: .1875rem .625rem; border-radius: 99px; font-size: .8125rem; font-weight: 500; white-space: nowrap; }
-.workspace-tabs { display: flex; flex-wrap: wrap; gap: 0 .875rem; border-block-end: 1px solid var(--border); margin-block-end: 1rem; }
-.workspace-tabs a { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: .375rem; margin-block-end: -1px; border-block-end: 2px solid transparent; color: var(--muted-foreground); font-size: .875rem; }
-.workspace-tabs a:hover, .workspace-tabs a[aria-current="page"] { color: var(--primary); }
-.workspace-tabs a[aria-current="page"] { border-color: var(--primary); font-weight: 600; }
+.workspace-tabs { display: flex; gap: .25rem; inline-size: fit-content; max-inline-size: 100%; margin-block-end: 1.25rem; padding: .1875rem; overflow-x: auto; scrollbar-width: none; border-radius: 99px; background: var(--secondary); }
+.workspace-tabs a { display: inline-flex; flex: none; align-items: center; min-block-size: 2.25rem; padding-inline: 1rem; border-radius: 99px; color: var(--color-slate-600); font-size: .875rem; font-weight: 500; transition: background-color .18s, color .18s; }
+.workspace-tabs a:hover { color: var(--foreground); }
+.workspace-tabs a:focus-visible { outline-offset: -2px; }
+.workspace-tabs a[aria-current="page"] { background: var(--card); color: var(--foreground); font-weight: 600; box-shadow: var(--shadow-sm); }
+@media (any-pointer: coarse) { .workspace-tabs a { min-block-size: 2.75rem; } }
 .workspace-metrics-three { --metric-count: 3; }
 .workspace-icon-button { inline-size: 2.75rem; padding-inline: 0; }
 
@@ -250,29 +252,45 @@ html:has(.workspace-dialog[open]), body:has(.workspace-dialog[open]) { overflow:
 .workspace-sidebar nav a { font-size: .9375rem; }
 .workspace-sidebar nav a[aria-current="page"] { background: var(--sidebar-accent); color: var(--sidebar-accent-foreground); font-weight: 600; box-shadow: var(--shadow-sm); }
 
-/* Phone: a frosted title bar and tab bar. Content scrolls under both. */
-.workspace-topbar { --chrome-blur: blur(20px); position: sticky; inset-block-start: 0; z-index: 30; display: flex; align-items: center; gap: .25rem; min-block-size: 3.25rem; padding-inline: .5rem 1rem; }
-.workspace-topbar button { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: var(--radius-xl); color: var(--primary); }
-.workspace-topbar button:active { background: var(--accent); }
-.workspace-tabbar { position: fixed; inset: auto 0 0 0; z-index: 40; display: flex; border-block-start: 1px solid rgb(15 42 30 / 8%); padding-block-end: env(safe-area-inset-bottom); }
+/* Phone: a title bar that frosts on scroll, and a floating pill for the main sections. */
+.workspace-topbar { --chrome-blur: blur(20px); position: sticky; inset-block-start: 0; z-index: 30; display: flex; align-items: center; gap: .75rem; min-block-size: 3.75rem; padding-inline: var(--workspace-gutter); }
+.workspace-topbar button { display: grid; place-items: center; inline-size: 2.75rem; block-size: 2.75rem; border-radius: 50%; background: var(--card); box-shadow: var(--surface-shadow); color: var(--primary); transition: transform .1s ease-out; }
+.workspace-topbar button:active { transform: scale(.94); }
+.workspace-tabbar {
+  --pill-gap: calc(.625rem + env(safe-area-inset-bottom));
+  position: fixed;
+  inset: auto .75rem var(--pill-gap);
+  z-index: 40;
+  display: flex;
+  max-inline-size: 28rem;
+  margin-inline: auto;
+  padding: .25rem;
+  border-radius: 99px;
+  box-shadow: 0 0 0 1px rgb(15 42 30 / 8%), var(--shadow-lg);
+}
 .workspace-tabbar a, .workspace-tabbar button {
-  flex: 1;
+  flex: 1 1 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-block-size: 3.5rem;
-  color: var(--muted-foreground);
+  gap: 1px;
+  min-block-size: 3.25rem;
+  border-radius: 99px;
+  color: var(--color-slate-600);
   font-size: .75rem;
   font-weight: 500;
-  transition: transform .1s ease-out;
+  transition: transform .1s ease-out, background-color .18s, color .18s;
 }
-.workspace-tabbar :is(a, button):active { transform: scale(.94); }
-.workspace-tabbar [aria-current="page"] { color: var(--primary); }
+.workspace-tabbar :is(a, button):active { transform: scale(.95); background: var(--muted); }
+.workspace-tabbar [aria-current="page"] { background: var(--accent); color: var(--accent-foreground); font-weight: 600; }
 @media (min-width: 768px) { .workspace-topbar, .workspace-tabbar { display: none; } }
 @media (max-width: 639px) { .workspace-page-header .workspace-actions > .workspace-link:first-child { margin-inline-start: -.625rem; } }
-@media (max-width: 767px) { #workspace-main { padding-block-end: calc(3.75rem + env(safe-area-inset-bottom)); } }
+@media (max-width: 767px) { #workspace-main { padding-block-end: calc(5.5rem + env(safe-area-inset-bottom)); }
+  /* Buttons, tabs and search follow the same pill shape on a phone. */
+  :is(.workspace-button, .workspace-link, .directory-search, .workspace-savebar),
+  .people-workspace [data-slot="button"], .workspace-page .directory-toolbar select { border-radius: 99px; }
+}
 
 /* The bar's title and edge appear only once the page's own title has scrolled away. */
 @supports (animation-timeline: scroll()) {
@@ -347,6 +365,6 @@ html:has(.workspace-dialog[open]), body:has(.workspace-dialog[open]) { overflow:
   box-shadow: 0 0 0 1px rgb(15 42 30 / 8%), var(--shadow-lg);
 }
 @media (max-width: 767px) {
-  .workspace-savebar { inset-block-end: calc(4.25rem + env(safe-area-inset-bottom)); }
+  .workspace-savebar { inset-block-end: calc(5rem + env(safe-area-inset-bottom)); }
   .workspace-savebar > * { flex: 1 1 auto; padding-inline: .75rem; }
 }
