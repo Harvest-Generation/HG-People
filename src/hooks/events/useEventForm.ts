@@ -9,7 +9,7 @@ import type { BookingConflict, EventRooms } from '@/lib/rooms/shared';
 
 export const eventSchema = z.object({
   name: z.string().min(1, 'Event name is required'),
-  slug: z.string().min(1, 'Slug is required'),
+  slug: z.string().min(1, 'Page address is required'),
   description: z.string().optional(),
   location: z.string().optional(),
   venue_type: z.enum(['onsite', 'offsite'], { message: 'Choose where the event is' }),

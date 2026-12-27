@@ -16,7 +16,7 @@ export function CreateListButton() {
       <DialogTrigger className="workspace-button" data-primary>
         <Plus size={16} aria-hidden="true" /> New list
       </DialogTrigger>
-      <DialogContent className="people-workspace rounded-xl sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader><DialogTitle>Create a list</DialogTitle></DialogHeader>
         <form onSubmit={(event) => {
           event.preventDefault();

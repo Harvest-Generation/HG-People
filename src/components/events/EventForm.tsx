@@ -1,18 +1,25 @@
 'use client';
 
+// <!-- AGENT: FRONTEND -->
 import { Controller } from 'react-hook-form';
 import { Event } from '@/lib/types';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Field, fieldErrorId, PanelHeader } from '@/components/workspace/Workspace';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Upload, Loader2, Image as ImageIcon, QrCode, AlertCircle } from 'lucide-react';
+import { Upload, Loader2, Image as ImageIcon } from 'lucide-react';
 import { renderSafeMarkdown } from '@/lib/safe-markdown';
-import { useEventForm } from '@/hooks/events/useEventForm';
+import { useEventForm, type EventFormData } from '@/hooks/events/useEventForm';
 import { formatChurchRange, type EventRooms, type Room } from '@/lib/rooms/shared';
+
+const statuses = [
+  { value: 'draft', label: 'Draft', hint: 'Not visible to the public.' },
+  { value: 'published', label: 'Published', hint: 'Public page is live.' },
+  { value: 'closed', label: 'Closed', hint: 'Registration closed.' },
+] as const;
 
 interface EventFormProps {
   event?: Event;
@@ -44,366 +51,282 @@ export function EventForm({ event, workflows, rooms, eventRooms }: EventFormProp
   const watchWholeChurch = watch('whole_church');
   const watchRoomIds = watch('room_ids');
 
+  const field = (name: keyof EventFormData, id: string) => ({
+    id,
+    'aria-invalid': !!errors[name],
+    'aria-describedby': errors[name] ? fieldErrorId(id) : undefined,
+  });
+
   return (
-    <div className="space-y-5 [&_[data-slot=input]]:h-11 [&_[data-slot=input]]:rounded-xl">
-      <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
-        <CardHeader className="border-b border-slate-100">
-          <CardTitle className="text-lg font-bold text-slate-950">Event details</CardTitle>
-          <CardDescription>Core details about the event.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6 pt-6">
-          <div className="grid gap-4">
-            <div>
-              <label className="text-sm font-medium mb-1 block">Event Name <span className="text-red-500">*</span></label>
-              <Input {...register('name')} className="h-12 rounded-xl bg-slate-50 text-lg font-semibold shadow-none" placeholder="e.g. Youth Camp 2026" />
-              {errors.name && <p className="text-xs text-destructive mt-1">{errors.name.message as string}</p>}
-            </div>
+    <div>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_21rem]">
+        <div className="min-w-0 space-y-5">
+          <section className="workspace-panel" aria-label="Event details">
+            <PanelHeader title="Event details" description="What people see on the public page." />
+            <div className="workspace-panel-body space-y-5">
+              <Field id="event-name" label="Event name" required error={errors.name?.message}>
+                <Input {...field('name', 'event-name')} {...register('name')} placeholder="e.g. Youth Camp 2026" />
+              </Field>
 
-            <div>
-              <label className="text-sm font-medium mb-1 block">Public URL Slug <span className="text-red-500">*</span></label>
-              <div className="flex items-center">
-                <span className="flex h-11 items-center rounded-l-xl border border-r-0 border-slate-200 bg-slate-50 px-3 text-sm text-slate-400">
-                  people.harvestgen.org/e/
-                </span>
-                <Input {...register('slug')} className="rounded-l-none rounded-r-xl" placeholder="youth-camp-2026" />
-              </div>
-              {errors.slug && <p className="text-xs text-destructive mt-1">{errors.slug.message as string}</p>}
-            </div>
-
-            <div>
-              <label className="text-sm font-medium mb-1 block">Description</label>
-              <Tabs defaultValue="write" className="w-full overflow-hidden rounded-2xl border border-slate-200">
-                <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-3 py-2">
-                  <TabsList className="h-8 bg-transparent p-0">
-                    <TabsTrigger value="write" className="data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md px-3 text-xs">Write</TabsTrigger>
-                    <TabsTrigger value="preview" className="data-[state=active]:bg-background data-[state=active]:shadow-sm rounded-md px-3 text-xs">Preview</TabsTrigger>
-                  </TabsList>
-                  <span className="text-[10px] text-muted-foreground uppercase tracking-wider font-semibold">Markdown supported</span>
+              <Field id="event-slug" label="Page address" required error={errors.slug?.message}>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5 sm:flex-nowrap">
+                  <span className="text-sm text-muted-foreground">people.harvestgen.org/e/</span>
+                  <Input {...field('slug', 'event-slug')} {...register('slug')} placeholder="youth-camp-2026" />
                 </div>
-                <TabsContent value="write" className="m-0 border-0">
-                  <Textarea 
-                    {...register('description')} 
-                    className="min-h-[200px] border-0 focus-visible:ring-0 rounded-none resize-y" 
-                    placeholder="Describe the event..." 
-                  />
-                </TabsContent>
-                <TabsContent value="preview" className="m-0 border-0 p-4 min-h-[200px] prose prose-sm max-w-none">
-                  {watchDescription ? (
-                    <div
-                      dangerouslySetInnerHTML={{
-                        __html: renderSafeMarkdown(watchDescription),
-                      }}
-                    />
-                  ) : (
-                    <p className="text-muted-foreground italic">Nothing to preview</p>
-                  )}
-                </TabsContent>
-              </Tabs>
-            </div>
+              </Field>
 
-            <fieldset className="space-y-3">
-              <legend className="text-sm font-medium mb-1">Where is it? <span className="text-red-500">*</span></legend>
+              <div>
+                <Tabs defaultValue="write" className="gap-1.5">
+                  <div className="flex items-end justify-between gap-3">
+                    <label htmlFor="event-description" className="text-sm font-medium">Description</label>
+                    <TabsList>
+                      <TabsTrigger value="write">Write</TabsTrigger>
+                      <TabsTrigger value="preview">Preview</TabsTrigger>
+                    </TabsList>
+                  </div>
+                  <TabsContent value="write">
+                    <Textarea id="event-description" {...register('description')} className="min-h-48 resize-y" placeholder="Describe the event..." />
+                  </TabsContent>
+                  <TabsContent value="preview" className="prose prose-sm min-h-48 max-w-none rounded-xl bg-muted px-4 py-3">
+                    {watchDescription ? (
+                      <div
+                        dangerouslySetInnerHTML={{
+                          __html: renderSafeMarkdown(watchDescription),
+                        }}
+                      />
+                    ) : (
+                      <p className="text-muted-foreground">Nothing to preview yet.</p>
+                    )}
+                  </TabsContent>
+                </Tabs>
+                <p className="workspace-hint">You can use Markdown for headings, bold text and lists.</p>
+              </div>
+            </div>
+          </section>
+
+          <section className="workspace-panel" aria-label="Place and time">
+            <PanelHeader title="Place and time" />
+            <div className="workspace-panel-body space-y-5">
+              <fieldset className="space-y-4">
+                <legend className="workspace-label">Where is it? <span className="text-destructive">*</span></legend>
+                <Controller
+                  control={control}
+                  name="venue_type"
+                  render={({ field: venue }) => (
+                    <RadioGroup value={venue.value ?? null} onValueChange={venue.onChange} className="sm:grid-cols-2">
+                      <label className="workspace-choice">
+                        <RadioGroupItem value="onsite" />
+                        <span><strong>Onsite</strong><small>Books church rooms for the event&apos;s time.</small></span>
+                      </label>
+                      <label className="workspace-choice">
+                        <RadioGroupItem value="offsite" />
+                        <span><strong>Outside the church</strong><small>Enter the address. No rooms are booked.</small></span>
+                      </label>
+                    </RadioGroup>
+                  )}
+                />
+                {errors.venue_type && <p role="alert" className="workspace-error">{errors.venue_type.message}</p>}
+
+                {watchVenue === 'onsite' && (
+                  <div role="group" aria-labelledby="event-rooms">
+                    <p id="event-rooms" className="workspace-label">Rooms</p>
+                    <div className="grid gap-2 sm:grid-cols-2">
+                      <label className="workspace-choice sm:col-span-2">
+                        <input type="checkbox" className="size-5 accent-primary" {...register('whole_church')} />
+                        <span>Whole church <span className="text-muted-foreground">· every room</span></span>
+                      </label>
+                      {rooms.map((room) => (
+                        <label key={room.id} className="workspace-choice">
+                          <input
+                            type="checkbox"
+                            className="size-5 accent-primary"
+                            value={room.id}
+                            disabled={watchWholeChurch}
+                            checked={watchWholeChurch || watchRoomIds.includes(room.id)}
+                            onChange={(change) => form.setValue(
+                              'room_ids',
+                              change.target.checked ? [...watchRoomIds, room.id] : watchRoomIds.filter((id) => id !== room.id),
+                              { shouldValidate: form.formState.isSubmitted },
+                            )}
+                          />
+                          {room.name}
+                        </label>
+                      ))}
+                    </div>
+                    {errors.room_ids && <p role="alert" className="workspace-error">{errors.room_ids.message}</p>}
+                    <p className="workspace-hint">Rooms stay booked for 30 minutes after the event ends, for cleanup.</p>
+                  </div>
+                )}
+
+                {watchVenue === 'offsite' && (
+                  <Field id="event-location" label="Address">
+                    <Input id="event-location" {...register('location')} placeholder="e.g. Camp site address or Zoom link" />
+                  </Field>
+                )}
+              </fieldset>
+
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="event-start" label="Start" required error={errors.start_at?.message}>
+                  <Input {...field('start_at', 'event-start')} type="datetime-local" {...register('start_at')} />
+                </Field>
+                <Field id="event-end" label="End" required={watchVenue === 'onsite'} error={errors.end_at?.message}>
+                  <Input {...field('end_at', 'event-end')} type="datetime-local" {...register('end_at')} />
+                </Field>
+              </div>
+
+              {clashes.length > 0 && (
+                <div role="alert" className="rounded-xl bg-[var(--attention-bg)] p-4 text-sm text-[var(--attention)]">
+                  <p className="font-semibold">These rooms are already booked:</p>
+                  <ul className="mt-1 list-disc pl-5">
+                    {clashes.map((clash) => (
+                      <li key={`${clash.booking_id}-${clash.room_id}`}>
+                        {clash.room_name}: {formatChurchRange(clash.start_at, clash.end_at)}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2">Pick other rooms or another time, or move the other booking on the <a href="/bookings" className="font-medium underline">Rooms</a> page first.</p>
+                </div>
+              )}
+            </div>
+          </section>
+
+          {watchPrice > 0 && (
+            <section className="workspace-panel hg-rise" aria-label="Payment details">
+              <PanelHeader title="Payment details" description="You check each payment by hand. People see this QR code or link and upload proof, then you approve them under Registrations." />
+              <div className="workspace-panel-body grid gap-5 sm:grid-cols-[12rem_minmax(0,1fr)]">
+                <div>
+                  <p className="workspace-label">Payment QR code</p>
+                  <label className="workspace-upload aspect-square">
+                    {qrUrl ? (
+                      <img src={qrUrl} alt="Payment QR code" className="size-full object-contain p-2" />
+                    ) : (
+                      <>
+                        <Upload size={22} aria-hidden="true" />
+                        <span>Upload DuitNow or TNG QR</span>
+                      </>
+                    )}
+                    <input type="file" accept="image/*" className="sr-only" aria-label={qrUrl ? 'Replace payment QR code' : 'Upload payment QR code'} onChange={(e) => handleFileSelect(e, 'qr')} />
+                  </label>
+                  {qrUrl && <p className="workspace-hint">Select the code to replace it.</p>}
+                </div>
+                <div className="space-y-5">
+                  <Field id="event-payment-link" label="Payment link (optional)" error={errors.payment_link?.message}>
+                    <Input {...field('payment_link', 'event-payment-link')} {...register('payment_link')} placeholder="https://..." />
+                  </Field>
+                  <Field id="event-payment-instructions" label="Instructions">
+                    <Textarea id="event-payment-instructions" {...register('payment_instructions')} className="min-h-24" placeholder="e.g. Please use your full name as the payment reference." />
+                  </Field>
+                </div>
+              </div>
+            </section>
+          )}
+        </div>
+
+        <div className="min-w-0 space-y-5">
+          <section className="workspace-panel" aria-label="Status">
+            <PanelHeader title="Status" />
+            <div className="workspace-panel-body">
               <Controller
                 control={control}
-                name="venue_type"
-                render={({ field }) => (
-                  <RadioGroup value={field.value ?? null} onValueChange={field.onChange} className="grid gap-3 sm:grid-cols-2">
-                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors has-[[data-checked]]:border-emerald-500 has-[[data-checked]]:bg-emerald-500/5">
-                      <RadioGroupItem value="onsite" />
-                      <span>
-                        <span className="block font-semibold text-foreground">Onsite</span>
-                        <span className="mt-0.5 block text-sm text-muted-foreground">Books church rooms for the event&apos;s time.</span>
-                      </span>
-                    </label>
-                    <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 transition-colors has-[[data-checked]]:border-emerald-500 has-[[data-checked]]:bg-emerald-500/5">
-                      <RadioGroupItem value="offsite" />
-                      <span>
-                        <span className="block font-semibold text-foreground">Outside the church</span>
-                        <span className="mt-0.5 block text-sm text-muted-foreground">Enter the address. No rooms are booked.</span>
-                      </span>
-                    </label>
+                name="status"
+                render={({ field: status }) => (
+                  <RadioGroup value={status.value} onValueChange={status.onChange} aria-label="Status">
+                    {statuses.map(({ value, label, hint }) => (
+                      <label key={value} className="workspace-choice">
+                        <RadioGroupItem value={value} />
+                        <span><strong>{label}</strong><small>{hint}</small></span>
+                      </label>
+                    ))}
                   </RadioGroup>
                 )}
               />
-              {errors.venue_type && <p className="text-xs text-destructive">{errors.venue_type.message as string}</p>}
-
-              {watchVenue === 'onsite' && (
-                <div className="space-y-2">
-                  <p className="text-sm font-medium">Rooms</p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 sm:col-span-2 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/5">
-                      <input type="checkbox" className="size-4 accent-emerald-700" {...register('whole_church')} />
-                      <span className="font-medium">Whole church</span>
-                      <span className="text-sm text-muted-foreground">every room</span>
-                    </label>
-                    {rooms.map((room) => (
-                      <label key={room.id} className="flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border border-border px-3 has-[:checked]:border-emerald-500 has-[:checked]:bg-emerald-500/5 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-50">
-                        <input
-                          type="checkbox"
-                          className="size-4 accent-emerald-700"
-                          value={room.id}
-                          disabled={watchWholeChurch}
-                          checked={watchWholeChurch || watchRoomIds.includes(room.id)}
-                          onChange={(change) => form.setValue(
-                            'room_ids',
-                            change.target.checked ? [...watchRoomIds, room.id] : watchRoomIds.filter((id) => id !== room.id),
-                            { shouldValidate: form.formState.isSubmitted },
-                          )}
-                        />
-                        {room.name}
-                      </label>
-                    ))}
-                  </div>
-                  {errors.room_ids && <p className="text-xs text-destructive">{errors.room_ids.message as string}</p>}
-                  <p className="text-xs text-muted-foreground">Rooms stay booked for 30 minutes after the event ends, for cleanup.</p>
-                </div>
-              )}
-
-              {watchVenue === 'offsite' && (
-                <div>
-                  <label htmlFor="event-location" className="text-sm font-medium mb-1 block">Address</label>
-                  <Input id="event-location" {...register('location')} className="rounded-xl" placeholder="e.g. Camp site address or Zoom link" />
-                </div>
-              )}
-            </fieldset>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label htmlFor="event-start" className="text-sm font-medium mb-1 block">Start <span className="text-red-500">*</span></label>
-                <Input id="event-start" type="datetime-local" {...register('start_at')} className="rounded-xl" />
-                {errors.start_at && <p className="text-xs text-destructive mt-1">{errors.start_at.message as string}</p>}
-              </div>
-              <div>
-                <label htmlFor="event-end" className="text-sm font-medium mb-1 block">
-                  End {watchVenue === 'onsite' && <span className="text-red-500">*</span>}
-                </label>
-                <Input id="event-end" type="datetime-local" {...register('end_at')} className="rounded-xl" />
-                {errors.end_at && <p className="text-xs text-destructive mt-1">{errors.end_at.message as string}</p>}
-              </div>
             </div>
+          </section>
 
-            {clashes.length > 0 && (
-              <div role="alert" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-                <p className="font-medium">These rooms are already booked:</p>
-                <ul className="mt-1 list-disc pl-5">
-                  {clashes.map((clash) => (
-                    <li key={`${clash.booking_id}-${clash.room_id}`}>
-                      {clash.room_name}: {formatChurchRange(clash.start_at, clash.end_at)}
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-2">Pick other rooms or another time, or move the other booking on the <a href="/bookings" className="font-medium underline">Rooms</a> page first.</p>
-              </div>
-            )}
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
-        <CardHeader className="border-b border-slate-100">
-          <CardTitle className="text-lg font-bold text-slate-950">Cover image</CardTitle>
-          <CardDescription>Recommended: 1200×630px (16:9)</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <div className="group relative aspect-[16/7.5] w-full max-w-3xl overflow-hidden rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50 transition-all hover:bg-emerald-100/70">
-            {coverUrl ? (
-              <>
-                <img src={coverUrl} alt="Cover Preview" className="w-full h-full object-cover" />
-                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center gap-4 transition-opacity">
-                  <Button type="button" variant="secondary" className="rounded-xl" onClick={() => document.getElementById('cover-upload')?.click()}>Replace</Button>
-                  <Button type="button" variant="destructive" className="rounded-xl" onClick={() => { setCoverFile(null); setCoverUrl(null); }}>Remove</Button>
-                </div>
-              </>
-            ) : (
-              <label htmlFor="cover-upload" className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer text-muted-foreground hover:text-foreground">
-                <ImageIcon className="h-10 w-10 mb-2 opacity-50" />
-                <span className="font-medium">Click to upload image</span>
-                <span className="text-xs mt-1 opacity-70">Max 5MB</span>
+          <section className="workspace-panel" aria-label="Cover image">
+            <PanelHeader title="Cover image" description="Best at 1200 × 630 px. Up to 5 MB." />
+            <div className="workspace-panel-body">
+              <label className="workspace-upload aspect-[1200/630]">
+                {coverUrl ? (
+                  <img src={coverUrl} alt="Cover preview" className="size-full object-cover" />
+                ) : (
+                  <>
+                    <ImageIcon size={24} aria-hidden="true" />
+                    <span>Choose an image</span>
+                  </>
+                )}
+                <input id="cover-upload" type="file" accept="image/*" className="sr-only" aria-label={coverUrl ? 'Replace cover image' : 'Upload cover image'} onChange={(e) => handleFileSelect(e, 'cover')} />
               </label>
-            )}
-            <input id="cover-upload" type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'cover')} />
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="h-fit rounded-3xl border-slate-200/80 bg-white shadow-none">
-          <CardHeader className="border-b border-slate-100">
-            <CardTitle className="text-lg font-bold text-slate-950">Capacity & pricing</CardTitle>
-            <CardDescription>Control attendance limits and whether payment is required.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 pt-6">
-            <div>
-              <label className="text-sm font-medium mb-1 block">Capacity</label>
-              <Input type="number" {...register('capacity', { valueAsNumber: true })} className="rounded-xl" placeholder="Leave blank for unlimited" />
-            </div>
-            <div>
-              <label className="text-sm font-medium mb-1 block">Price (MYR)</label>
-              <Input type="number" step="0.01" {...register('price', { valueAsNumber: true })} className="rounded-xl font-mono text-lg h-12" />
-              <p className="text-xs text-muted-foreground mt-1.5">Set to 0 for a free event.</p>
-              {errors.price && <p className="text-xs text-destructive mt-1">{errors.price.message as string}</p>}
-            </div>
-          </CardContent>
-        </Card>
-
-        {watchPrice > 0 && (
-          <Card className="h-fit rounded-3xl border-amber-200 bg-amber-50/40 shadow-none animate-in fade-in slide-in-from-top-4 duration-300">
-            <CardHeader className="pb-3 border-b border-amber-100 mb-4">
-              <CardTitle className="text-amber-800 flex items-center gap-2"><QrCode className="h-5 w-5" /> Payment Details</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-start gap-3 p-3 bg-white rounded-xl border border-amber-100 shadow-sm text-sm text-amber-800 mb-4">
-                <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600" />
-                <p>Payments are verified manually. Registrants will see this QR/link and upload proof of payment — you&apos;ll approve each registration from the Registrations tab.</p>
-              </div>
-
-              <div className="grid sm:grid-cols-2 gap-6">
-                <div>
-                  <label className="text-sm font-medium mb-1 block text-amber-900">Payment QR Code</label>
-                  <div className="relative group w-full aspect-square border-2 border-dashed border-amber-200 rounded-xl bg-white overflow-hidden">
-                    {qrUrl ? (
-                      <>
-                        <img src={qrUrl} alt="QR Preview" className="w-full h-full object-contain p-2" />
-                        <label className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
-                          <span className="text-white font-medium text-sm">Replace</span>
-                          <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'qr')} />
-                        </label>
-                      </>
-                    ) : (
-                      <label className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer text-amber-700/50 hover:text-amber-700">
-                        <Upload className="h-8 w-8 mb-2" />
-                        <span className="text-xs font-medium text-center px-4">Upload DuitNow/TNG QR</span>
-                        <input type="file" accept="image/*" className="hidden" onChange={(e) => handleFileSelect(e, 'qr')} />
-                      </label>
-                    )}
-                  </div>
+              {coverUrl && (
+                <div className="mt-3 flex gap-2">
+                  <Button type="button" variant="outline" size="sm" onClick={() => document.getElementById('cover-upload')?.click()}>Replace</Button>
+                  <Button type="button" variant="destructive" size="sm" onClick={() => { setCoverFile(null); setCoverUrl(null); }}>Remove</Button>
                 </div>
+              )}
+            </div>
+          </section>
 
-                <div className="space-y-4">
-                  <div>
-                    <label className="text-sm font-medium mb-1 block text-amber-900">Alternatively, Payment Link</label>
-                    <Input {...register('payment_link')} className="rounded-xl border-amber-200 focus-visible:ring-amber-500" placeholder="https://..." />
-                    {errors.payment_link && <p className="text-xs text-destructive mt-1">{errors.payment_link.message as string}</p>}
-                  </div>
-                  <div>
-                    <label className="text-sm font-medium mb-1 block text-amber-900">Instructions</label>
-                    <Textarea 
-                      {...register('payment_instructions')} 
-                      className="rounded-xl border-amber-200 focus-visible:ring-amber-500 min-h-[100px]" 
-                      placeholder="e.g. Please use your full name as the payment reference." 
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        )}
+          <section className="workspace-panel" aria-label="Capacity and price">
+            <PanelHeader title="Capacity and price" />
+            <div className="workspace-panel-body space-y-5">
+              <Field id="event-capacity" label="Capacity" error={errors.capacity?.message}>
+                <Input {...field('capacity', 'event-capacity')} type="number" inputMode="numeric" {...register('capacity', { valueAsNumber: true })} placeholder="Leave blank for unlimited" />
+              </Field>
+              <Field id="event-price" label="Price (MYR)" hint="Set to 0 for a free event." error={errors.price?.message}>
+                <Input {...field('price', 'event-price')} type="number" inputMode="decimal" step="0.01" {...register('price', { valueAsNumber: true })} />
+              </Field>
+            </div>
+          </section>
+
+          <section className="workspace-panel" aria-label="Follow-up">
+            <PanelHeader title="Follow-up" />
+            <div className="workspace-panel-body">
+              <Field id="event-workflow" label="Add to workflow" hint="Everyone who registers joins the first step of this workflow.">
+                <Controller
+                  control={control}
+                  name="target_workflow_id"
+                  render={({ field: workflow }) => (
+                    <Select
+                      value={workflow.value || 'none'}
+                      onValueChange={(value) =>
+                        workflow.onChange(value === 'none' ? null : value)
+                      }
+                    >
+                      <SelectTrigger id="event-workflow" className="w-full">
+                        <SelectValue placeholder="No workflow" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="none">No workflow</SelectItem>
+                        {workflows === undefined && (
+                          <SelectItem value="no-workflows" disabled>
+                            No workflows available
+                          </SelectItem>
+                        )}
+                        {workflows?.map((w) => (
+                          <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
+            </div>
+          </section>
+        </div>
       </div>
 
-      <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
-        <CardHeader className="border-b border-slate-100">
-          <CardTitle className="text-lg font-bold text-slate-950">Publish status</CardTitle>
-          <CardDescription>Choose whether registration is private, open, or closed.</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <Controller
-            control={control}
-            name="status"
-            render={({ field }) => (
-              <RadioGroup value={field.value} onValueChange={field.onChange} className="flex flex-col sm:flex-row gap-4">
-                <div className="flex items-center space-x-2 border border-border p-4 rounded-xl flex-1 bg-card has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5 transition-colors">
-                  <RadioGroupItem value="draft" id="draft" />
-                  <label htmlFor="draft" className="flex-1 cursor-pointer">
-                    <div className="font-semibold text-foreground">Draft</div>
-                    <div className="text-sm text-muted-foreground mt-1">Not visible to the public.</div>
-                  </label>
-                </div>
-                <div className="flex items-center space-x-2 border border-border p-4 rounded-xl flex-1 bg-card has-[[data-state=checked]]:border-emerald-500 has-[[data-state=checked]]:bg-emerald-500/5 transition-colors">
-                  <RadioGroupItem value="published" id="published" />
-                  <label htmlFor="published" className="flex-1 cursor-pointer">
-                    <div className="font-semibold text-emerald-700">Published</div>
-                    <div className="text-sm text-emerald-600/80 mt-1">Public page is live.</div>
-                  </label>
-                </div>
-                <div className="flex items-center space-x-2 border border-border p-4 rounded-xl flex-1 bg-card has-[[data-state=checked]]:border-slate-500 has-[[data-state=checked]]:bg-slate-500/5 transition-colors">
-                  <RadioGroupItem value="closed" id="closed" />
-                  <label htmlFor="closed" className="flex-1 cursor-pointer">
-                    <div className="font-semibold text-slate-700">Closed</div>
-                    <div className="text-sm text-slate-500 mt-1">Registration closed.</div>
-                  </label>
-                </div>
-              </RadioGroup>
-            )}
-          />
-        </CardContent>
-      </Card>
-
-      <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
-        <CardHeader className="border-b border-slate-100">
-          <CardTitle className="text-lg font-bold text-slate-950">Automations</CardTitle>
-          <CardDescription>Automatically trigger actions when someone registers.</CardDescription>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <div>
-            <label className="text-sm font-medium mb-1 block">Add to workflow</label>
-            <Controller
-              control={control}
-              name="target_workflow_id"
-              render={({ field }) => (
-                <Select
-                  value={field.value || 'none'}
-                  onValueChange={(value) =>
-                    field.onChange(value === 'none' ? null : value)
-                  }
-                >
-                  <SelectTrigger className="h-11 w-full max-w-md rounded-xl bg-white">
-                    <SelectValue placeholder="No workflow" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="none">No workflow</SelectItem>
-                    {workflows === undefined && (
-                      <SelectItem value="no-workflows" disabled>
-                        No workflows available
-                      </SelectItem>
-                    )}
-                    {workflows?.map((w: {id: string; name: string}) => (
-                      <SelectItem key={w.id} value={w.id}>{w.name}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-            />
-            <p className="mt-2 text-xs text-muted-foreground">
-              When a person registers, they will automatically be added to the first step of this workflow.
-            </p>
-          </div>
-        </CardContent>
-      </Card>
-
-      <div className="sticky bottom-[calc(4.375rem+env(safe-area-inset-bottom))] z-20 md:bottom-3 mt-8 flex flex-col-reverse justify-end gap-3 rounded-2xl border border-slate-200 bg-white/92 p-3 shadow-[0_20px_55px_-30px_rgba(15,23,42,0.45)] backdrop-blur-xl sm:flex-row">
-        <Button variant="outline" type="button" onClick={() => window.history.back()} disabled={isSubmitting} className="h-10 rounded-xl px-5">
+      <div className="workspace-savebar hg-chrome">
+        <Button variant="ghost" type="button" onClick={() => window.history.back()} disabled={isSubmitting}>
           Cancel
         </Button>
-        <Button 
-          variant="secondary" 
-          type="button" 
-          onClick={handleSubmit((data) => onSubmit(data, false))} 
-          disabled={isSubmitting} 
-          className="h-10 rounded-xl px-5 shadow-sm"
-        >
-          {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-          {isEdit ? 'Save Changes' : 'Save Draft'}
+        <Button variant="outline" type="button" onClick={handleSubmit((data) => onSubmit(data, false))} disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="animate-spin" />}
+          {isEdit ? 'Save changes' : 'Save draft'}
         </Button>
-        
         {watch('status') !== 'published' && (
-          <Button 
-            type="button" 
-            onClick={handleSubmit((data) => onSubmit(data, true))} 
-            disabled={isSubmitting} 
-            className="h-10 rounded-xl bg-emerald-700 px-8 font-bold text-white shadow-sm hover:bg-emerald-800"
-          >
-            {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Save & Publish
+          <Button type="button" onClick={handleSubmit((data) => onSubmit(data, true))} disabled={isSubmitting}>
+            {isSubmitting && <Loader2 className="animate-spin" />}
+            Save & publish
           </Button>
         )}
       </div>

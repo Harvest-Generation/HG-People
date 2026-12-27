@@ -27,7 +27,7 @@ export function CreateWorkflowDialog({
 }) {
   return (
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
-      <DialogContent className="people-workspace rounded-xl sm:max-w-lg">
+      <DialogContent className="sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold tracking-tight">
             Create a workflow
