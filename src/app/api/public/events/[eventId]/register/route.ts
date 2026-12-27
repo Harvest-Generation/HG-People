@@ -53,11 +53,13 @@ export async function POST(request: Request, { params }: { params: Promise<{ eve
     const { eventId } = await params;
     incidentEventId = eventId;
 
+    // A whole congregation can share one IP (church Wi-Fi), so the per-IP limit is generous;
+    // the per-email limit below is what stops one person flooding an event.
     const limited = await enforcePublicRateLimit(request, {
       bucket: 'public:event-register',
       scope: eventId,
-      limit: 5,
-      windowSeconds: 60 * 60,
+      limit: 60,
+      windowSeconds: 10 * 60,
       error: 'Too many registrations. Please try again later.',
     });
     if (limited) return limited;
@@ -68,6 +70,17 @@ export async function POST(request: Request, { params }: { params: Promise<{ eve
     if (body instanceof NextResponse) return body;
     const parsed = registrationSchema.safeParse(body);
     if (!parsed.success) return validationErrorResponse(parsed.error);
+
+    // Families register several people under one email, so allow a handful per hour.
+    const limitedByEmail = await enforcePublicRateLimit(request, {
+      bucket: 'public:event-register-email',
+      scope: eventId,
+      subject: parsed.data.email,
+      limit: 10,
+      windowSeconds: 60 * 60,
+      error: 'Too many registrations. Please try again later.',
+    });
+    if (limitedByEmail) return limitedByEmail;
     const registration = parsed.data;
 
     const { data: event, error: eventError } = await perf.track(

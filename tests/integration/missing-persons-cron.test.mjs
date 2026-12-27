@@ -643,6 +643,8 @@ test('tenant composite foreign keys reject cross-tenant configs, steps, people, 
     pulse_config_id: tenantB.config.id,
     pulse_run_id: result.run_id,
     triggered_at: fixedNow.toISOString(),
+    // Completed, so the one-open-card-per-person index (053) doesn't reject it before the FK check.
+    completed_at: fixedNow.toISOString(),
   });
   assert.equal(provenanceError?.code, '23503');
 });
