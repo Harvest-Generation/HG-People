@@ -1,6 +1,6 @@
 // <!-- AGENT: FRONTEND -->
 import { createServiceClient } from '@/lib/supabase/server';
-import { Topbar } from '@/components/layout/Topbar';
+import { WorkspacePage } from '@/components/workspace/Workspace';
 import { ApiKeysManager } from '@/components/settings/ApiKeysManager';
 import { requireTenantContext } from '@/lib/tenant-context';
 
@@ -19,12 +19,9 @@ export default async function ApiKeysSettingsPage() {
     .order('created_at', { ascending: false });
 
   return (
-    <>
-      <Topbar title="API keys" />
-      <div className="mx-auto max-w-6xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <ApiKeysManager initialKeys={apiKeys || []} />
-      </div>
-    </>
+    <WorkspacePage>
+      <ApiKeysManager initialKeys={apiKeys || []} />
+    </WorkspacePage>
   );
 }
 // <!-- AGENT: FRONTEND -->

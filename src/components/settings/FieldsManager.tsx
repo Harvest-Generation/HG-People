@@ -1,6 +1,7 @@
 'use client';
 
 // <!-- AGENT: FRONTEND -->
+import { EmptyState, PageHeader } from '@/components/workspace/Workspace';
 import { useState } from 'react';
 import { FieldDefinition } from '@/lib/types';
 import { Button } from '@/components/ui/button';
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Braces, Plus, Edit2, Trash2, GripVertical, Loader2, X } from 'lucide-react';
+import { Plus, Edit2, Trash2, GripVertical, Loader2, X } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -44,24 +45,24 @@ function SortableFieldRow({ field, onEdit, onDelete }: { field: FieldDefinition,
   };
 
   return (
-    <div ref={setNodeRef} style={style} className="group mb-3 flex items-start gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:items-center">
+    <div ref={setNodeRef} style={style} className="group mb-3 flex items-start gap-3 rounded-2xl bg-white p-4 sm:items-center shadow-(--surface-shadow)">
       <button
         type="button"
         {...attributes}
         {...listeners}
         aria-label={`Reorder ${field.name}`}
-        className="mt-0.5 cursor-grab rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 sm:mt-0"
+        className="-ml-1.5 grid size-9 shrink-0 cursor-grab touch-none place-items-center rounded-full text-muted-foreground hover:bg-slate-100 any-pointer-coarse:size-11 sm:mt-0"
       >
         <GripVertical className="h-5 w-5" />
       </button>
       
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1">
-          <span className="font-medium text-slate-900 truncate">{field.name}</span>
-          {field.is_required && <span className="bg-red-50 text-red-600 text-[10px] px-1.5 py-0.5 rounded uppercase font-bold tracking-wider">Required</span>}
+          <span className="font-medium text-foreground truncate">{field.name}</span>
+          {field.is_required && <span className="bg-red-50 text-destructive text-xs px-1.5 py-0.5 rounded font-semibold">Required</span>}
         </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-          <span className="bg-slate-100 px-2 py-0.5 rounded font-mono text-[10px] uppercase text-slate-600 border border-slate-200">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="directory-tag">
             {field.field_type}
           </span>
           <span className="truncate max-w-[200px]">Slug: {field.slug}</span>
@@ -71,11 +72,11 @@ function SortableFieldRow({ field, onEdit, onDelete }: { field: FieldDefinition,
         </div>
       </div>
       
-      <div className="flex justify-end gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-        <Button aria-label={`Edit ${field.name}`} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-emerald-700" onClick={() => onEdit(field)}>
+      <div className="flex justify-end gap-1 ">
+        <Button aria-label={`Edit ${field.name}`} variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-emerald-700" onClick={() => onEdit(field)}>
           <Edit2 className="h-4 w-4" />
         </Button>
-        <Button aria-label={`Delete ${field.name}`} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:bg-red-50 hover:text-red-700" onClick={() => onDelete(field.id)}>
+        <Button aria-label={`Delete ${field.name}`} variant="ghost" size="icon-sm" className="text-muted-foreground hover:bg-red-50 hover:text-red-700" onClick={() => onDelete(field.id)}>
           <Trash2 className="h-4 w-4" />
         </Button>
       </div>
@@ -222,31 +223,13 @@ export function FieldsManager({ initialFields }: { initialFields: FieldDefinitio
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-700">
-            People data
-          </div>
-          <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-slate-950">
-            Custom fields
-          </h1>
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Add structured information to every profile and set its display order.
-          </p>
-        </div>
-        <Button onClick={openCreate} className="h-11 rounded-xl bg-emerald-700 px-5 font-bold hover:bg-emerald-800">
-          <Plus className="h-4 w-4" /> New field
-        </Button>
-      </header>
+    <div>
+      <PageHeader title="Custom fields" description="Extra details your church keeps about people, in the order you choose."
+        actions={<Button onClick={openCreate}><Plus className="h-4 w-4" /> New field</Button>} />
 
-      <section aria-label="Custom fields" className="min-h-[300px] rounded-3xl border border-slate-200 bg-slate-100/70 p-3 sm:p-4">
+      <section aria-label="Custom fields" className={fields.length ? undefined : 'workspace-panel'}>
         {fields.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-14 text-center">
-            <Braces className="mx-auto h-8 w-8 text-slate-300" />
-            <p className="mt-3 font-semibold text-slate-700">No custom fields yet</p>
-            <p className="mt-1 text-sm text-slate-500">Create one to capture information beyond the standard profile.</p>
-          </div>
+          <EmptyState title="No custom fields yet" description="Create one to capture information beyond the standard profile." />
         ) : (
           <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
             <SortableContext items={fields.map(f => f.id)} strategy={verticalListSortingStrategy}>
@@ -259,26 +242,26 @@ export function FieldsManager({ initialFields }: { initialFields: FieldDefinitio
       </section>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-md rounded-2xl">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>{editingId ? 'Edit Custom Field' : 'New Custom Field'}</DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-5 py-2">
             <div>
               <label htmlFor="field-name" className="text-sm font-medium mb-1 block">Field name</label>
-              <Input id="field-name" value={formData.name} onChange={handleNameChange} placeholder="e.g. T-shirt size" className="rounded-xl" />
+              <Input id="field-name" value={formData.name} onChange={handleNameChange} placeholder="e.g. T-shirt size" />
             </div>
             
             <div>
               <label htmlFor="field-slug" className="text-sm font-medium mb-1 block">API slug</label>
-              <Input id="field-slug" value={formData.slug} onChange={e => setFormData({ ...formData, slug: e.target.value })} className="rounded-xl font-mono text-sm" placeholder="t_shirt_size" />
+              <Input id="field-slug" value={formData.slug} onChange={e => setFormData({ ...formData, slug: e.target.value })} className="font-mono" placeholder="t_shirt_size" />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="text-sm font-medium mb-1 block">Type</label>
                 <Select value={formData.field_type} onValueChange={(v) => setFormData({ ...formData, field_type: v || 'text' })}>
-                  <SelectTrigger className="rounded-xl"><SelectValue /></SelectTrigger>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="text">Text</SelectItem>
                     <SelectItem value="number">Number</SelectItem>
@@ -303,7 +286,7 @@ export function FieldsManager({ initialFields }: { initialFields: FieldDefinitio
                   {formData.options.map(opt => (
                     <div key={opt} className="bg-white border border-border text-sm px-2 py-1 rounded-md flex items-center gap-1 shadow-sm">
                       {opt}
-                      <button type="button" title="Remove option" onClick={() => removeOption(opt)} className="text-slate-400 hover:text-destructive"><X className="h-3 w-3" /></button>
+                      <button type="button" title="Remove option" onClick={() => removeOption(opt)} className="text-muted-foreground hover:text-destructive"><X className="h-3 w-3" /></button>
                     </div>
                   ))}
                 </div>
@@ -311,16 +294,15 @@ export function FieldsManager({ initialFields }: { initialFields: FieldDefinitio
                   value={newOption} 
                   onChange={e => setNewOption(e.target.value)} 
                   onKeyDown={addOption} 
-                  placeholder="Type option and press Enter..." 
-                  className="rounded-lg h-9 text-sm"
+                  placeholder="Type option and press Enter..."
                 />
               </div>
             )}
 
-            <DialogFooter className="pt-4 border-t border-border mt-6">
-              <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)} className="rounded-xl">Cancel</Button>
-              <Button type="submit" disabled={isSubmitting} className="rounded-xl shadow-sm">
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            <DialogFooter>
+              <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {editingId ? 'Save changes' : 'Create field'}
               </Button>
             </DialogFooter>

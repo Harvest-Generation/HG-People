@@ -1,5 +1,6 @@
+// <!-- AGENT: FRONTEND -->
 import { createServiceClient } from '@/lib/supabase/server';
-import { Topbar } from '@/components/layout/Topbar';
+import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { SmartListBuilder } from '@/components/lists/SmartListBuilder';
 import { StaticListBuilder } from '@/components/lists/StaticListBuilder';
 import { requireTenantContext } from '@/lib/tenant-context';
@@ -21,15 +22,14 @@ export default async function NewListPage({ searchParams }: { searchParams: Prom
     .order('name');
 
   return (
-    <>
-      <Topbar title="New List" />
-      <div className="mx-auto max-w-6xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        {type === 'static' ? (
-          <StaticListBuilder initialName={name || ''} />
-        ) : (
-          <SmartListBuilder initialName={name || ''} tags={tags || []} />
-        )}
-      </div>
-    </>
+    <WorkspacePage>
+      <PageHeader title={type === 'static' ? 'New static list' : 'New smart list'} back={{ href: '/lists', label: 'Lists' }}
+        description={type === 'static' ? 'Create the list first, then choose the people who belong.' : 'Choose rules, and the list keeps itself up to date.'} />
+      {type === 'static' ? (
+        <StaticListBuilder initialName={name || ''} />
+      ) : (
+        <SmartListBuilder initialName={name || ''} tags={tags || []} />
+      )}
+    </WorkspacePage>
   );
 }

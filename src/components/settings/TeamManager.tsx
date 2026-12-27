@@ -1,7 +1,8 @@
 'use client';
 
 // <!-- AGENT: FRONTEND -->
-import { Users, Mail, ShieldCheck, UserPlus } from 'lucide-react';
+import { PageHeader } from '@/components/workspace/Workspace';
+import { UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { TenantRole } from '@/lib/tenant-context';
 import type {
@@ -60,55 +61,17 @@ export function TeamManager({
   } = useTeamManager(initialInvitations, initialClaimRequests, now);
 
   return (
-    <div className="space-y-8">
-      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-700">
-            Access management
-          </div>
-          <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-slate-950">
-            Team & invitations
-          </h1>
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Control who can access {churchName} and issue secure, expiring
-            signup links.
-          </p>
-        </div>
-        <Button
-          onClick={() => setIsInviteOpen(true)}
-          className="h-11 rounded-xl bg-emerald-700 px-5 font-bold hover:bg-emerald-800"
-        >
-          <UserPlus className="mr-2 h-4 w-4" />
-          Invite teammate
-        </Button>
-      </header>
+    <div>
+      <PageHeader title="Team &amp; invitations" description={`Who can sign in to ${churchName}, and what they can do.`}
+        actions={<Button onClick={() => setIsInviteOpen(true)}><UserPlus className="h-4 w-4" /> Invite teammate</Button>} />
 
-      <section className="grid gap-4 sm:grid-cols-3">
-        {[
-          ['Team members', initialMembers.length, Users, 'bg-emerald-100 text-emerald-700'],
-          ['Pending invites', pendingInvitations.length, Mail, 'bg-sky-100 text-sky-700'],
-          ['Your role', currentRole, ShieldCheck, 'bg-amber-100 text-amber-700'],
-        ].map(([label, value, StatIcon, color]) => {
-          const Icon = StatIcon as typeof Users;
-          return (
-            <div
-              key={String(label)}
-              className="flex items-center gap-4 rounded-2xl border border-slate-200 bg-white p-4"
-            >
-              <div className={`grid h-11 w-11 place-items-center rounded-xl ${String(color)}`}>
-                <Icon className="h-5 w-5" />
-              </div>
-              <div>
-                <div className="text-xl font-bold capitalize text-slate-950">
-                  {String(value)}
-                </div>
-                <div className="text-xs text-slate-500">{String(label)}</div>
-              </div>
-            </div>
-          );
-        })}
-      </section>
+      <dl className="workspace-panel workspace-metrics workspace-metrics-three" aria-label="Team totals">
+        <div><dt>Team members</dt><dd>{initialMembers.length}</dd></div>
+        <div><dt>Pending invites</dt><dd>{pendingInvitations.length}</dd></div>
+        <div><dt>Your role</dt><dd className="text-[1.375rem]! capitalize">{currentRole.replaceAll('_', ' ')}</dd></div>
+      </dl>
 
+      <div className="space-y-5">
       <TeamMembersList members={initialMembers} />
 
       <PendingInvitations
@@ -126,6 +89,7 @@ export function TeamManager({
       />
 
       <InvitationHistory historyInvitations={historyInvitations} />
+      </div>
 
       <TeamManagerDialogs
         isInviteOpen={isInviteOpen}

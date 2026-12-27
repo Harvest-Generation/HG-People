@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PageHeader } from '@/components/workspace/Workspace';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
@@ -93,23 +94,21 @@ export function StaticListDetail({
 
   return (
     <div>
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Static list</div>
-          <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-slate-950">{list.name}</h2>
-          <p className="mt-2 text-sm text-slate-500">{people.length} manually selected people</p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+      <PageHeader
+        back={{ href: '/lists', label: 'Lists' }}
+        title={list.name}
+        description={`${people.length} people, chosen by hand.`}
+        actions={<>
           {canManage && (
-            <Button variant="outline" onClick={() => setIsSearchOpen(true)} className="rounded-xl bg-white shadow-sm gap-2">
+            <Button variant="outline" onClick={() => setIsSearchOpen(true)}>
               <Plus className="h-4 w-4" /> Add people
             </Button>
           )}
-          <Button onClick={handleExport} className="rounded-xl bg-emerald-700 font-bold shadow-sm hover:bg-emerald-800 gap-2">
+          <Button onClick={handleExport}>
             <Download className="h-4 w-4" /> Export CSV
           </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       <ListPeopleTable
         people={people}
@@ -118,31 +117,30 @@ export function StaticListDetail({
       />
 
       {canManage && <Dialog open={isSearchOpen} onOpenChange={setIsSearchOpen}>
-        <DialogContent className="rounded-3xl sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">Add people to {list.name}</DialogTitle>
+            <DialogTitle>Add people to {list.name}</DialogTitle>
           </DialogHeader>
           <div className="py-2 space-y-4">
             <div className="relative">
-              <Search className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+              <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
               <Input 
                 placeholder="Search by name or email..." 
                 value={searchQuery}
                 onChange={e => {
                   setSearchQuery(e.target.value);
                   performSearch(e.target.value);
-                }}
-                className="h-11 rounded-xl pl-9"
+                }} className="pl-9"
               />
             </div>
             
-            <div className="h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-slate-50/50">
+            <div className="h-72 overflow-y-auto rounded-2xl border border-border bg-slate-50/50">
               {isSearching ? (
                 <div className="flex justify-center items-center h-full">
-                  <Loader2 className="h-5 w-5 animate-spin text-slate-400" />
+                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
                 </div>
               ) : searchResults.length === 0 ? (
-                <div className="flex justify-center items-center h-full text-sm text-slate-500">
+                <div className="flex justify-center items-center h-full text-sm text-muted-foreground">
                   {searchQuery ? 'No results found' : 'Type to search people'}
                 </div>
               ) : (
@@ -153,13 +151,13 @@ export function StaticListDetail({
                     return (
                       <li key={p.id} className={`flex items-center justify-between p-3.5 ${inList ? 'opacity-50 bg-slate-50' : 'hover:bg-emerald-50 cursor-pointer'} transition-colors`} onClick={() => !inList && toggleSelect(p.id)}>
                         <div>
-                          <div className="font-medium text-slate-900 text-sm">{p.first_name} {p.last_name}</div>
-                          <div className="text-xs text-slate-500">{p.email}</div>
+                          <div className="font-medium text-foreground text-sm">{p.first_name} {p.last_name}</div>
+                          <div className="text-xs text-muted-foreground">{p.email}</div>
                         </div>
                         {inList ? (
-                          <span className="text-xs font-medium text-slate-500">In list</span>
+                          <span className="text-xs font-medium text-muted-foreground">In list</span>
                         ) : (
-                          <input type="checkbox" placeholder="Select" checked={selected} readOnly className="h-4 w-4 rounded border-slate-300 text-primary focus:ring-primary pointer-events-none" />
+                          <input type="checkbox" placeholder="Select" checked={selected} readOnly className="h-4 w-4 rounded border-border text-primary focus:ring-primary pointer-events-none" />
                         )}
                       </li>
                     );
@@ -169,8 +167,8 @@ export function StaticListDetail({
             </div>
           </div>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setIsSearchOpen(false)} className="rounded-xl">Cancel</Button>
-            <Button onClick={handleAddPeople} disabled={selectedIds.size === 0 || isAdding} className="rounded-xl shadow-sm">
+            <Button variant="ghost" onClick={() => setIsSearchOpen(false)}>Cancel</Button>
+            <Button onClick={handleAddPeople} disabled={selectedIds.size === 0 || isAdding}>
               {isAdding ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : null} Add {selectedIds.size} people
             </Button>
           </DialogFooter>

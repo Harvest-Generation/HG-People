@@ -81,9 +81,9 @@ export function RoomsManager({ initialRooms }: { initialRooms: Room[] }) {
         action={<button type="button" className="workspace-button" data-primary onClick={() => open('new')}><Plus size={16} aria-hidden="true" /> Add room</button>} />
       <ul className="workspace-rows">
         {rooms.map((room, index) => (
-          <li key={room.id} className="workspace-row">
-            <div className="workspace-row-content">
-              <p className="font-medium">{room.name}{!room.is_active && <span className="ml-2 text-xs text-muted-foreground">(not bookable)</span>}</p>
+          <li key={room.id} className="workspace-row max-sm:flex-wrap">
+            <div className="workspace-row-content max-sm:basis-full!">
+              <p className="text-[.9375rem]! font-semibold text-foreground!">{room.name}{!room.is_active && <span className="ml-2 text-xs text-muted-foreground">(not bookable)</span>}</p>
               {room.description && <p className="text-sm text-muted-foreground">{room.description}</p>}
             </div>
             <div className="flex shrink-0 items-center gap-1">
@@ -102,7 +102,7 @@ export function RoomsManager({ initialRooms }: { initialRooms: Room[] }) {
           <form onSubmit={save} className="space-y-4">
             <div className="space-y-1.5">
               <label htmlFor="room-name" className="text-sm font-medium">Name</label>
-              <Input id="room-name" required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="h-11 text-base" />
+              <Input id="room-name" required maxLength={80} value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </div>
             <div className="space-y-1.5">
               <label htmlFor="room-description" className="text-sm font-medium">Description <span className="text-muted-foreground">(optional)</span></label>

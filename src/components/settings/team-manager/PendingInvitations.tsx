@@ -18,29 +18,31 @@ export function PendingInvitations({
   revokeInvitation: (id: string) => void;
 }) {
   return (
-    <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
-      <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
-        <h2 className="font-bold text-slate-950">Pending invitations</h2>
-        <p className="mt-1 text-xs text-slate-500">
+    <section className="workspace-panel overflow-hidden">
+      <div className="workspace-panel-header border-b border-border">
+        <div>
+        <h2>Pending invitations</h2>
+        <p>
           Raw invitation links are shown only when first created.
         </p>
+        </div>
       </div>
       {pendingInvitations.length === 0 ? (
-        <div className="px-6 py-12 text-center text-sm text-slate-400">
+        <div className="px-6 py-12 text-center text-sm text-muted-foreground">
           No invitations are waiting to be accepted.
         </div>
       ) : (
-        <div className="divide-y divide-slate-100">
+        <div className="divide-y divide-border">
           {pendingInvitations.map((invitation) => (
             <div
               key={invitation.id}
               className="flex flex-col justify-between gap-3 px-5 py-4 sm:flex-row sm:items-center sm:px-6"
             >
               <div>
-                <div className="text-sm font-bold text-slate-900">
+                <div className="text-sm font-semibold text-foreground">
                   {invitation.email}
                 </div>
-                <div className="mt-1 flex items-center gap-1.5 text-xs text-slate-400">
+                <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
                   <Clock3 className="h-3 w-3" />
                   Expires{' '}
                   {formatDistanceToNow(new Date(invitation.expiresAt), {
@@ -61,8 +63,7 @@ export function PendingInvitations({
                     size="sm"
                     variant="ghost"
                     onClick={() => resendInvitation(invitation.id)}
-                    disabled={busyInvitationId === invitation.id}
-                    className="w-fit rounded-xl"
+                    disabled={busyInvitationId === invitation.id} className="w-fit"
                   >
                     Resend
                   </Button>
@@ -71,8 +72,7 @@ export function PendingInvitations({
                     size="sm"
                     variant="ghost"
                     onClick={() => revokeInvitation(invitation.id)}
-                    disabled={busyInvitationId === invitation.id}
-                    className="w-fit rounded-xl text-red-600 hover:bg-red-50 hover:text-red-700"
+                    disabled={busyInvitationId === invitation.id} className="w-fit text-destructive hover:bg-red-50 hover:text-red-700"
                   >
                     Revoke
                   </Button>

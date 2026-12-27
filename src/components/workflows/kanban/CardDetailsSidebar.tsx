@@ -57,12 +57,12 @@ export function CardDetailsSidebar({
         aria-labelledby="workflow-card-details-heading"
         className="relative flex h-full w-full flex-col bg-white shadow-2xl animate-in slide-in-from-right-8 duration-300 sm:max-w-[460px]"
       >
-        <header className="flex items-center justify-between border-b border-slate-200 px-5 py-4 sm:px-6">
+        <header className="flex items-center justify-between border-b border-border px-5 py-4 sm:px-6">
           <div>
-            <div className="text-[10px] font-bold uppercase tracking-[0.15em] text-emerald-700">
+            <div className="text-xs font-semibold text-emerald-700">
               Workflow card
             </div>
-            <h2 id="workflow-card-details-heading" className="mt-1 text-xl font-bold text-slate-950">
+            <h2 id="workflow-card-details-heading" className="mt-1 text-xl font-semibold text-foreground">
               Card details
             </h2>
           </div>
@@ -70,7 +70,6 @@ export function CardDetailsSidebar({
             variant="ghost"
             size="icon"
             onClick={() => setActiveCard(null)}
-            className="rounded-xl"
             aria-label="Close"
           >
             <X className="h-5 w-5" />
@@ -79,7 +78,7 @@ export function CardDetailsSidebar({
 
         <div className="flex-1 space-y-6 overflow-y-auto p-5 sm:p-6">
           <div className="flex items-center gap-4 rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
-            <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-emerald-200 text-sm font-bold text-emerald-800">
+            <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-2xl bg-emerald-200 text-sm font-semibold text-emerald-800">
               {activeCard.people.photo_signed_url ? (
                 <img
                   src={activeCard.people.photo_signed_url}
@@ -94,12 +93,12 @@ export function CardDetailsSidebar({
               )}
             </div>
             <div className="min-w-0 flex-1">
-              <div className="truncate font-bold text-slate-950">
+              <div className="truncate font-semibold text-foreground">
                 {activeCard.people.first_name} {activeCard.people.last_name}
               </div>
               <button
                 type="button"
-                className="mt-1 text-xs font-bold text-emerald-700 hover:text-emerald-800"
+                className="mt-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"
                 onClick={() => {
                   if (!personDisplayId) {
                     return;
@@ -128,7 +127,7 @@ export function CardDetailsSidebar({
                   })
                 }
               >
-                <SelectTrigger id="workflow-card-current-step" className="h-11 rounded-xl bg-white">
+                <SelectTrigger id="workflow-card-current-step">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -156,7 +155,7 @@ export function CardDetailsSidebar({
                 })
               }
             >
-              <SelectTrigger id="workflow-card-assignee" className="h-11 rounded-xl bg-white">
+              <SelectTrigger id="workflow-card-assignee">
                 <SelectValue placeholder="Unassigned" />
               </SelectTrigger>
               <SelectContent>
@@ -185,7 +184,6 @@ export function CardDetailsSidebar({
                   due_date: event.target.value,
                 })
               }
-              className="h-11 rounded-xl"
             />
           </div>
 
@@ -200,42 +198,38 @@ export function CardDetailsSidebar({
               onChange={(event) =>
                 setCardDraft({ ...cardDraft, notes: event.target.value })
               }
-              placeholder="Add context, outcomes, or the next action..."
-              className="min-h-32 rounded-xl"
+              placeholder="Add context, outcomes, or the next action..." className="min-h-32"
             />
           </div>
         </div>
 
         {canManage && (
-          <footer className="space-y-3 border-t border-slate-200 bg-slate-50 p-5 sm:p-6">
+          <footer className="space-y-3 border-t border-border bg-slate-50 p-5 sm:p-6">
             <Button
               onClick={handleUpdateCard}
-              disabled={isSavingCard}
-              className="h-11 w-full rounded-xl bg-emerald-700 font-bold hover:bg-emerald-800"
+              disabled={isSavingCard} className="w-full"
             >
               {isSavingCard ? 'Saving...' : 'Save changes'}
             </Button>
             {!activeCard.completed_at ? (
               <Button
                 onClick={handleCompleteCard}
-                variant="outline"
-                className="h-11 w-full rounded-xl border-emerald-200 bg-white font-bold text-emerald-700 hover:bg-emerald-50"
+                variant="outline" className="w-full border-emerald-200 text-emerald-700"
               >
-                <CheckCircle2 className="mr-2 h-4 w-4" />
+                <CheckCircle2 className="h-4 w-4" />
                 Mark as complete
               </Button>
             ) : (
-              <div className="flex items-center justify-center gap-2 rounded-xl bg-emerald-100 py-3 text-sm font-bold text-emerald-700">
+              <div className="flex items-center justify-center gap-2 rounded-xl bg-emerald-100 py-3 text-sm font-semibold text-emerald-700">
                 <CheckCircle2 className="h-4 w-4" />
                 Completed
               </div>
             )}
             <Button
               onClick={handleRemoveCard}
-              variant="ghost"
-              className="w-full rounded-xl text-destructive hover:bg-destructive/10 hover:text-destructive"
+              variant="ghost" className="w-full text-destructive hover:bg-destructive/10 hover:text-destructive"
             >
-              <Trash2 className="mr-2 h-4 w-4" />
+              <Trash2 className="h-4 w-4" />
               Remove from workflow
             </Button>
           </footer>

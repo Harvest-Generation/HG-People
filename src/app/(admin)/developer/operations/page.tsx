@@ -12,7 +12,7 @@ import {
   Webhook,
 } from 'lucide-react';
 import { redirect } from 'next/navigation';
-import { Topbar } from '@/components/layout/Topbar';
+import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import {
   requireTenantContext,
   TenantSelectionRequiredError,
@@ -45,7 +45,7 @@ const statusConfig = {
   unknown: {
     label: 'Unavailable',
     icon: CircleHelp,
-    className: 'border-slate-200 bg-slate-100 text-slate-700',
+    className: 'border-border bg-slate-100 text-slate-700',
   },
 } satisfies Record<HealthState, { label: string; icon: typeof Activity; className: string }>;
 
@@ -76,19 +76,19 @@ function Timestamp({ value }: { value: string | null }) {
 
 function Metric({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="min-w-0 border-t border-slate-100 py-3 sm:border-t-0 sm:border-l sm:px-4 sm:first:border-l-0">
-      <dt className="text-xs font-semibold text-slate-500">{label}</dt>
-      <dd className="mt-1 break-words text-sm font-bold text-slate-950">{value}</dd>
+    <div className="min-w-0">
+      <dt className="text-xs font-semibold text-muted-foreground">{label}</dt>
+      <dd className="mt-1 break-words text-sm font-semibold text-foreground">{value}</dd>
     </div>
   );
 }
 
 function UnavailableSection({ title, icon: Icon }: { title: string; icon: typeof Activity }) {
   return (
-    <section aria-labelledby={`${title}-heading`} className="border-t border-slate-200 py-7">
+    <section aria-labelledby={`${title}-heading`} className="workspace-panel p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={`${title}-heading`} className="flex items-center gap-2 text-lg font-bold text-slate-950">
-          <Icon className="h-5 w-5 text-slate-500" aria-hidden="true" />
+        <h2 id={`${title}-heading`} className="flex items-center gap-2 text-lg font-semibold text-foreground">
+          <Icon className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
           {title}
         </h2>
         <StatusBadge state="unknown" area={title} />
@@ -119,21 +119,21 @@ function SectionShell<T>({
 }) {
   if (!result.available) return <UnavailableSection title={title} icon={Icon} />;
   return (
-    <section aria-labelledby={`${title}-heading`} className="border-t border-slate-200 py-7">
+    <section aria-labelledby={`${title}-heading`} className="workspace-panel p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 id={`${title}-heading`} className="flex items-center gap-2 text-lg font-bold text-slate-950">
+        <h2 id={`${title}-heading`} className="flex items-center gap-2 text-lg font-semibold text-foreground">
           <Icon className="h-5 w-5 text-emerald-700" aria-hidden="true" />
           {title}
         </h2>
         <StatusBadge state={result.state} area={title} />
       </div>
       <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{description}</p>
-      <dl className="mt-5 grid border-y border-slate-100 sm:grid-cols-2 lg:grid-cols-4">
+      <dl className="mt-4 grid grid-cols-2 gap-4 rounded-xl bg-muted p-4 lg:grid-cols-4">
         {children(result.data)}
       </dl>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="text-slate-600"><span className="font-semibold text-slate-800">Operator action:</span> {action}</p>
-        {href ? <Link className="font-bold text-emerald-700 hover:text-emerald-900" href={href}>Open management page</Link> : null}
+        {href ? <Link className="font-semibold text-primary hover:underline" href={href}>Open management page</Link> : null}
       </div>
     </section>
   );
@@ -155,26 +155,13 @@ export default async function OperationalHealthPage() {
   const OverallIcon = overall.icon;
 
   return (
-    <>
-      <Topbar title="Operational Health" />
-      <main className="mx-auto w-full max-w-6xl px-5 py-7 sm:px-8 lg:px-10">
-        <header className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-bold uppercase text-emerald-700">Production operations</p>
-            <h1 className="mt-2 text-3xl font-bold text-slate-950">Operational health</h1>
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
-              Tenant-scoped delivery, integration, and scheduled-job signals for {tenant.churchName}.
-            </p>
-          </div>
-          <Link href="/developer" className="text-sm font-bold text-emerald-700 hover:text-emerald-900">
-            Back to developer tools
-          </Link>
-        </header>
-
-        <div className={`mt-7 flex items-start gap-3 rounded-lg border p-4 ${overall.className}`} role="status">
+    <WorkspacePage>
+      <PageHeader title="Operational health" back={{ href: '/developer', label: 'Developer API' }}
+        description={`Delivery, integration and scheduled-job signals for ${tenant.churchName}.`} />
+        <div className={`flex items-start gap-3 rounded-2xl p-4 ${overall.className}`} role="status">
           <OverallIcon className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
           <div>
-            <p className="font-bold">Overall status: {overall.label}</p>
+            <p className="font-semibold">Overall status: {overall.label}</p>
             <p className="mt-1 text-sm">
               {health.overall === 'unknown'
                 ? 'At least one summary is unavailable. Do not interpret missing data as healthy.'
@@ -185,7 +172,7 @@ export default async function OperationalHealthPage() {
           </div>
         </div>
 
-        <div className="mt-7">
+        <div className="mt-5 space-y-5">
           <SectionShell
             title="Registrations"
             icon={CalendarClock}
@@ -250,7 +237,6 @@ export default async function OperationalHealthPage() {
             </>}
           </SectionShell>
         </div>
-      </main>
-    </>
+    </WorkspacePage>
   );
 }

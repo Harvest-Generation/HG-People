@@ -1,10 +1,9 @@
 'use client';
 
 // <!-- AGENT: FRONTEND -->
-import { ReactNode } from 'react';
+import { ReactNode, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { cn } from '@/lib/utils';
 
 type SettingsNavItem = {
   name: string;
@@ -19,18 +18,24 @@ export function SettingsLayoutClient({
   navItems: SettingsNavItem[];
 }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  // On a phone the row scrolls sideways, so bring the current tab into view.
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && tab) nav.scrollLeft = tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2;
+  }, [pathname]);
 
   return (
     <div className="min-w-0">
-      <nav aria-label="Settings" className="flex flex-wrap gap-x-4 border-b bg-card px-[var(--workspace-gutter)]">
+      <nav ref={navRef} aria-label="Settings" className="relative workspace-tabs workspace-settings-tabs">
         {navItems.map((item) => {
           const isActive =
             pathname === item.href ||
             (item.href !== '/settings' && pathname.startsWith(`${item.href}/`));
           return (
-            <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined}
-              className={cn('inline-flex min-h-11 items-center border-b-2 text-[13px] font-semibold',
-                isActive ? 'border-primary text-primary' : 'border-transparent text-muted-foreground hover:text-primary')}>
+            <Link key={item.href} href={item.href} aria-current={isActive ? 'page' : undefined}>
               {item.name}
             </Link>
           );

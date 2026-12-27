@@ -16,7 +16,7 @@ interface PageSettingsPanelProps {
 export function PageSettingsPanel({ content, onChange }: PageSettingsPanelProps) {
   const patch = (partial: Partial<HgLinkContent>) => onChange({ ...content, ...partial });
   return (
-    <section aria-labelledby="page-settings-heading" className="space-y-4 rounded-xl border bg-card p-4">
+    <section aria-labelledby="page-settings-heading" className="space-y-4 workspace-panel p-4">
       <h2 id="page-settings-heading" className="text-base font-semibold">Page text and look</h2>
       <div className="space-y-1.5">
         <Label htmlFor="hg-title">Page title</Label>

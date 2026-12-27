@@ -56,26 +56,26 @@ export function ShareEventButton({
           event.preventDefault();
           setOpen(true);
         }}
-        className={compact ? 'h-8 w-8 rounded-lg' : 'rounded-xl font-bold'}
+        className={compact ? 'h-8 w-8 rounded-lg' : 'rounded-xl font-semibold'}
         title="Share registration link and QR code"
       >
         {compact ? <QrCode className="h-4 w-4" /> : (
           <>
-            <Share2 className="mr-2 h-4 w-4" />
+            <Share2 className="h-4 w-4" />
             Share
           </>
         )}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="rounded-3xl sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-bold">Share {eventName}</DialogTitle>
+            <DialogTitle>Share {eventName}</DialogTitle>
           </DialogHeader>
           <div className="space-y-5 py-3">
             <p className="text-sm leading-6 text-slate-600">
               Anyone who scans this QR code can open the public event registration page.
             </p>
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 text-center">
+            <div className="rounded-2xl bg-white p-4 text-center shadow-(--surface-shadow)">
               {qrDataUrl ? (
                 // Generated locally from the public event URL.
                 <img
@@ -88,17 +88,17 @@ export function ShareEventButton({
               )}
             </div>
             <div className="flex items-center gap-2 rounded-2xl bg-slate-50 p-2">
-              <code className="min-w-0 flex-1 truncate px-2 text-xs text-slate-500">
+              <code className="min-w-0 flex-1 truncate px-2 text-xs text-muted-foreground">
                 {publicUrl}
               </code>
-              <Button size="sm" onClick={copy} className="rounded-xl bg-emerald-700">
-                <Copy className="mr-2 h-4 w-4" />
+              <Button size="sm" onClick={copy}>
+                <Copy className="h-4 w-4" />
                 Copy
               </Button>
             </div>
           </div>
           <DialogFooter>
-            <Button onClick={() => setOpen(false)} className="rounded-xl">
+            <Button onClick={() => setOpen(false)}>
               Done
             </Button>
           </DialogFooter>

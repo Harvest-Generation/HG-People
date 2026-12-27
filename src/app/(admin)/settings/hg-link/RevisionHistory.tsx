@@ -16,7 +16,7 @@ interface RevisionHistoryProps {
 export function RevisionHistory({ history, busy, onRestore }: RevisionHistoryProps) {
   const [target, setTarget] = useState<HistoryItem | null>(null);
   return (
-    <section aria-labelledby="history-heading" className="space-y-3 rounded-xl border bg-card p-4">
+    <section aria-labelledby="history-heading" className="space-y-3 workspace-panel p-4">
       <h2 id="history-heading" className="text-base font-semibold">Published versions</h2>
       {history.length === 0 ? (
         <p className="text-sm text-muted-foreground">Nothing has been published yet. Visitors see the standard HG Link page.</p>

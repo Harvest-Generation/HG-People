@@ -37,23 +37,23 @@ export function ProfileNotesTab({
   handleDeleteNote: (id: string) => void;
 }) {
   return (
-    <TabsContent value="notes" className="animate-in fade-in-50 duration-300">
-      <Card className="rounded-3xl border-slate-200/80 bg-white shadow-none">
+    <TabsContent value="notes" >
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between border-b border-border pb-4">
-          <CardTitle>Pastoral & General Notes</CardTitle>
+          <CardTitle>Pastoral and general notes</CardTitle>
           {canManage && (
             <Dialog open={isAddingNote} onOpenChange={setIsAddingNote}>
-              <DialogTrigger className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-xl bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm hover:bg-primary/90">
+              <DialogTrigger className="workspace-button shrink-0" data-primary>
                 Add note
               </DialogTrigger>
-              <DialogContent className="rounded-2xl sm:max-w-[500px]">
+              <DialogContent className="sm:max-w-[500px]">
                 <DialogHeader>
                   <DialogTitle>Add a note for {person.first_name}</DialogTitle>
                 </DialogHeader>
                 <div className="space-y-4 py-4">
                   <div className="space-y-2">
                     <Select value={noteCategory} onValueChange={(val) => setNoteCategory(val || 'general')}>
-                      <SelectTrigger className="w-full rounded-xl">
+                      <SelectTrigger className="w-full">
                         <SelectValue placeholder="Category" />
                       </SelectTrigger>
                       <SelectContent>
@@ -68,11 +68,9 @@ export function ProfileNotesTab({
                   <Textarea
                     placeholder="Type your note here..."
                     value={noteContent}
-                    onChange={(e) => setNoteContent(e.target.value)}
-                    className="min-h-[120px] resize-y rounded-xl"
+                    onChange={(e) => setNoteContent(e.target.value)} className="min-h-[120px] resize-y"
                   />
-                  <Button
-                    className="w-full rounded-xl"
+                  <Button className="w-full"
                     onClick={handleSaveNote}
                     disabled={!noteContent.trim() || isSubmittingNote}
                   >
@@ -83,13 +81,13 @@ export function ProfileNotesTab({
             </Dialog>
           )}
         </CardHeader>
-        <CardContent className="pt-6">
+        <CardContent>
           {notes.length === 0 ? (
             <div className="py-12 text-center text-muted-foreground">No notes found. Add one to get started.</div>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
               {notes.map(note => (
-                <div key={note.id} className="group rounded-2xl border border-slate-200 bg-slate-50/40 p-5">
+                <div key={note.id} className="group rounded-2xl border border-border bg-slate-50/40 p-5">
                   <div className="mb-2 flex items-start justify-between">
                     <div className="flex items-center gap-2">
                       <Badge variant="outline" className="bg-slate-50 text-xs font-medium capitalize text-slate-600">{note.category.replace('_', ' ')}</Badge>
@@ -100,9 +98,8 @@ export function ProfileNotesTab({
                     {canManage && (
                       <Button
                         variant="ghost"
-                        size="sm"
-                        aria-label="Delete note"
-                        className="h-8 w-8 p-0 text-muted-foreground opacity-100 transition-all hover:bg-destructive/10 hover:text-destructive sm:opacity-0 sm:focus-visible:opacity-100 sm:group-hover:opacity-100"
+                        size="icon-sm"
+                        aria-label="Delete note" className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                         onClick={() => handleDeleteNote(note.id)}
                       >
                         <Trash2 className="h-4 w-4" />

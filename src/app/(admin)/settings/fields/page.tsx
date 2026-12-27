@@ -1,6 +1,6 @@
 // <!-- AGENT: FRONTEND -->
 import { createServiceClient } from '@/lib/supabase/server';
-import { Topbar } from '@/components/layout/Topbar';
+import { WorkspacePage } from '@/components/workspace/Workspace';
 import { FieldsManager } from '@/components/settings/FieldsManager';
 import { requireTenantContext } from '@/lib/tenant-context';
 
@@ -19,12 +19,9 @@ export default async function FieldsSettingsPage() {
     .order('position');
 
   return (
-    <>
-      <Topbar title="Custom fields" />
-      <div className="mx-auto max-w-5xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <FieldsManager initialFields={fields || []} />
-      </div>
-    </>
+    <WorkspacePage>
+      <FieldsManager initialFields={fields || []} />
+    </WorkspacePage>
   );
 }
 // <!-- AGENT: FRONTEND -->

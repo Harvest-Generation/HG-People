@@ -1,6 +1,6 @@
 // <!-- AGENT: FRONTEND -->
 import { notFound, redirect } from 'next/navigation';
-import { Topbar } from '@/components/layout/Topbar';
+import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { createServiceClient } from '@/lib/supabase/server';
 import { TenantContextError, requireTenantContext } from '@/lib/tenant-context';
 import { formDefinitionSchema } from '@/lib/hg-link/formSchema';
@@ -36,38 +36,34 @@ export default async function EditFormPage({ params }: { params: Promise<{ id: s
   const parsed = source ? formDefinitionSchema.safeParse(source) : null;
   if (!parsed?.success) {
     return (
-      <>
-        <Topbar title={form.title as string} />
-        <div className="mx-auto max-w-3xl p-5 sm:p-8">
-          <HgLinkTabs active="forms" showEditorTabs />
-          <p className="rounded-xl border bg-card p-6 text-sm">This form uses the original fixed fields and has no editable definition. Create the standard forms from the Forms tab to get editable versions.</p>
-        </div>
-      </>
+      <WorkspacePage>
+        <PageHeader title={form.title as string} back={{ href: '/settings/hg-link/forms', label: 'Forms' }} />
+        <HgLinkTabs active="forms" showEditorTabs />
+        <p className="workspace-panel p-6 text-sm">This form uses the original fixed fields and has no editable definition. Create the standard forms from the Forms tab to get editable versions.</p>
+      </WorkspacePage>
     );
   }
 
   return (
-    <>
-      <Topbar title={form.title as string} />
-      <div className="mx-auto max-w-7xl p-5 sm:p-8">
-        <HgLinkTabs active="forms" showEditorTabs />
-        <FormBuilder
-          formId={id}
-          hasDraft={Boolean(form.draft_definition)}
-          initialDefinition={parsed.data}
-          initialSettings={{
-            title: form.title as string,
-            description: (form.description as string | null) ?? '',
-            isActive: Boolean(form.is_active),
-            targetTagId: (form.target_tag_id as string | null) ?? '',
-            targetWorkflowId: (form.target_workflow_id as string | null) ?? '',
-            notifyEmail: (form.notify_email as string | null) ?? '',
-          }}
-          tags={(tags ?? []) as { id: string; name: string }[]}
-          workflows={(workflows ?? []) as { id: string; name: string }[]}
-          lists={(lists ?? []) as { id: string; name: string }[]}
-        />
-      </div>
-    </>
+    <WorkspacePage>
+      <PageHeader title={form.title as string} back={{ href: '/settings/hg-link/forms', label: 'Forms' }} />
+      <HgLinkTabs active="forms" showEditorTabs />
+      <FormBuilder
+        formId={id}
+        hasDraft={Boolean(form.draft_definition)}
+        initialDefinition={parsed.data}
+        initialSettings={{
+          title: form.title as string,
+          description: (form.description as string | null) ?? '',
+          isActive: Boolean(form.is_active),
+          targetTagId: (form.target_tag_id as string | null) ?? '',
+          targetWorkflowId: (form.target_workflow_id as string | null) ?? '',
+          notifyEmail: (form.notify_email as string | null) ?? '',
+        }}
+        tags={(tags ?? []) as { id: string; name: string }[]}
+        workflows={(workflows ?? []) as { id: string; name: string }[]}
+        lists={(lists ?? []) as { id: string; name: string }[]}
+      />
+    </WorkspacePage>
   );
 }

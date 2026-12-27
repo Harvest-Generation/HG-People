@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { PageHeader } from '@/components/workspace/Workspace';
 import { Button } from '@/components/ui/button';
 import { Download, Edit2 } from 'lucide-react';
 import { SmartListBuilder } from './SmartListBuilder';
@@ -37,8 +38,9 @@ export function SmartListDetail({
 
   if (isEditing) {
     return (
-      <div className="space-y-5">
-        <Button variant="ghost" onClick={() => setIsEditing(false)} className="rounded-xl">← Back to list</Button>
+      <div>
+        <PageHeader title="Edit rules" description={list.name}
+          actions={<Button variant="outline" onClick={() => setIsEditing(false)}>Back to list</Button>} />
         <SmartListBuilder listId={list.id} initialName={list.name} initialFilters={list.filters} tags={tags} />
       </div>
     );
@@ -53,7 +55,7 @@ export function SmartListDetail({
     };
     
     return (
-      <div className="mb-6 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6">
+      <div className="mb-6 rounded-2xl bg-white p-5 sm:p-6 shadow-(--surface-shadow)">
         <div className="mb-4 text-sm font-semibold text-slate-700">
           People match <strong className="rounded-md bg-emerald-100 px-2 py-1 text-emerald-800">{list.filters.operator}</strong> of the following rules
         </div>
@@ -77,26 +79,21 @@ export function SmartListDetail({
 
   return (
     <div>
-      <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">Smart list</div>
-          <h2 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-slate-950">{list.name}</h2>
-          <p className="mt-2 text-sm text-slate-500">
-            {total.toLocaleString('en-MY')} matching people · updates automatically
-            {total > people.length && ` · showing the first ${people.length.toLocaleString('en-MY')}, export to see everyone`}
-          </p>
-        </div>
-        <div className="flex flex-col gap-2 sm:flex-row">
+      <PageHeader
+        back={{ href: '/lists', label: 'Lists' }}
+        title={list.name}
+        description={`${total.toLocaleString('en-MY')} matching people. This smart list updates automatically.${total > people.length ? ` Showing the first ${people.length.toLocaleString('en-MY')}, export to see everyone.` : ''}`}
+        actions={<>
           {canManage && (
-            <Button variant="outline" onClick={() => setIsEditing(true)} className="rounded-xl bg-white shadow-sm gap-2">
+            <Button variant="outline" onClick={() => setIsEditing(true)}>
               <Edit2 className="h-4 w-4" /> Edit rules
             </Button>
           )}
-          <Button onClick={handleExport} className="rounded-xl bg-emerald-700 font-bold shadow-sm hover:bg-emerald-800 gap-2">
+          <Button onClick={handleExport}>
             <Download className="h-4 w-4" /> Export CSV
           </Button>
-        </div>
-      </div>
+        </>}
+      />
 
       {renderRulesSummary()}
 

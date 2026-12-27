@@ -42,7 +42,7 @@ export function FieldsPanel({ definition, onChange }: FieldsPanelProps) {
   };
 
   return (
-    <section aria-labelledby="fields-heading" className="space-y-3 rounded-xl border bg-card p-4">
+    <section aria-labelledby="fields-heading" className="space-y-3 workspace-panel p-4">
       <h2 id="fields-heading" className="text-base font-semibold">Questions</h2>
       <p role="status" aria-live="polite" className="sr-only">{announcement}</p>
       <ul className="space-y-2">

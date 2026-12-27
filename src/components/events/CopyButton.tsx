@@ -19,8 +19,7 @@ export function CopyButton({ textToCopy }: { textToCopy: string }) {
   return (
     <Button 
       variant="ghost" 
-      size="icon" 
-      className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+      size="icon-sm" className="text-muted-foreground hover:text-foreground hover:bg-muted"
       onClick={handleCopy}
       title="Copy public link"
     >

@@ -50,10 +50,10 @@ export function CSVImport() {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg border-slate-300 bg-slate-50 hover:bg-slate-100 transition-colors">
-      <UploadCloud className="w-12 h-12 text-slate-400 mb-4" />
-      <h3 className="text-lg font-medium text-slate-900 mb-1">Import from CSV</h3>
-      <p className="text-sm text-slate-500 mb-6 text-center max-w-sm">
+    <div className="flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg border-border bg-slate-50 hover:bg-slate-100 transition-colors">
+      <UploadCloud className="w-12 h-12 text-muted-foreground mb-4" />
+      <h3 className="text-lg font-medium text-foreground mb-1">Import from CSV</h3>
+      <p className="text-sm text-muted-foreground mb-6 text-center max-w-sm">
         Upload a CSV containing <code>first_name</code> and <code>last_name</code>.
         Profiles with an email can claim portal access after verification. Set{' '}
         <code>allow_self_claim=false</code> to require administrator approval.
@@ -68,7 +68,7 @@ export function CSVImport() {
           placeholder="Select CSV File"
           className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-not-allowed"
         />
-        <Button className="bg-teal-600 hover:bg-teal-700 pointer-events-none" disabled={isImporting}>
+        <Button className="pointer-events-none" disabled={isImporting}>
           {isImporting ? 'Processing...' : 'Select CSV File'}
         </Button>
       </div>

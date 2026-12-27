@@ -20,7 +20,7 @@ export function ProfileAdminTab({
 
   return (
     <TabsContent value="admin" className="animate-in fade-in-50 duration-300">
-      <Card className="rounded-3xl border-red-200 bg-red-50/50 shadow-none">
+      <Card className="rounded-2xl border-red-200 bg-red-50/50 shadow-none">
         <CardHeader>
           <CardTitle className="text-red-700">Danger Zone</CardTitle>
           <CardDescription className="text-red-600/80">Advanced administrative actions.</CardDescription>
@@ -33,7 +33,7 @@ export function ProfileAdminTab({
                 Permanently remove {person.first_name} and all their associated data. This action cannot be undone.
               </p>
             </div>
-            <Button variant="destructive" onClick={handleDeletePerson} disabled={isDeleting} className="rounded-xl shadow-sm">
+            <Button variant="destructive" onClick={handleDeletePerson} disabled={isDeleting}>
               {isDeleting ? 'Deleting...' : 'Delete Person'}
             </Button>
           </div>

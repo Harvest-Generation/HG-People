@@ -58,7 +58,7 @@ export function HgLinkEditor({ initialContent, publishedContent, hasServerDraft,
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl border bg-card/95 p-3 backdrop-blur">
+      <div className="workspace-panel hg-chrome sticky top-2 z-10 flex flex-wrap items-center gap-2 p-3 max-md:top-17">
         <p className="mr-auto text-sm" role="status">
           {dirty ? 'You have unsaved changes.' : hasDraft ? 'Draft saved. Not live yet.' : 'Showing the live page.'}
           {problem && <span className="block text-destructive">{problem}</span>}

@@ -44,7 +44,7 @@ export function KanbanColumn({
     <section
       key={step.id || 'done'}
       aria-label={`${step.name} workflow step`}
-      className="flex max-h-full w-[86vw] max-w-[340px] shrink-0 flex-col rounded-3xl border border-slate-200/80 bg-slate-100/70 p-3 sm:w-[320px]"
+      className="flex max-h-full w-[82vw] max-w-[320px] shrink-0 snap-start flex-col rounded-2xl bg-secondary p-3 sm:w-[300px]"
     >
       <header className="mb-3 flex items-center justify-between px-1 py-1">
         <div className="flex items-center gap-2.5">
@@ -53,8 +53,8 @@ export function KanbanColumn({
               isDone ? 'bg-emerald-500' : 'bg-amber-400'
             }`}
           />
-          <h2 className="font-bold text-slate-900">{step.name}</h2>
-          <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold text-slate-500 ring-1 ring-slate-200">
+          <h2 className="font-semibold text-foreground">{step.name}</h2>
+          <span className="rounded-full bg-white px-2 py-0.5 text-xs font-semibold text-muted-foreground ring-1 ring-slate-200">
             {columnCards.length}
           </span>
         </div>
@@ -62,11 +62,11 @@ export function KanbanColumn({
           <DropdownMenu>
             <DropdownMenuTrigger
               aria-label={`Actions for ${step.name}`}
-              className="grid h-8 w-8 place-items-center rounded-xl text-slate-400 hover:bg-white hover:text-slate-800"
+              className="-my-1 grid size-9 place-items-center rounded-full text-muted-foreground hover:bg-white any-pointer-coarse:size-11"
             >
               <MoreHorizontal className="h-4 w-4" />
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-44 rounded-xl">
+            <DropdownMenuContent align="end" className="w-44">
               <DropdownMenuItem
                 onClick={() => {
                   setInsertAfterId(step.id);
@@ -88,7 +88,7 @@ export function KanbanColumn({
 
       <div className="min-h-20 flex-1 overflow-y-auto pr-1">
         {columnCards.length === 0 && (
-          <div className="mb-3 rounded-2xl border border-dashed border-slate-300 bg-white/50 px-4 py-8 text-center text-xs font-medium text-slate-400">
+          <div className="mb-3 rounded-2xl border border-dashed border-border px-4 py-8 text-center text-sm text-muted-foreground">
             {isDone ? 'No completed cards' : 'No one at this step'}
           </div>
         )}
@@ -103,14 +103,13 @@ export function KanbanColumn({
 
       {!isDone && canManageCards && (
         <Button
-          variant="ghost"
-          className="mt-1 h-10 w-full justify-start rounded-xl text-slate-500 hover:bg-white hover:text-emerald-700"
+          variant="ghost" className="mt-1 w-full justify-start text-muted-foreground hover:bg-white hover:text-emerald-700"
           onClick={() => {
             setTargetStepId(step.id);
             setIsAddCardOpen(true);
           }}
         >
-          <Plus className="mr-2 h-4 w-4" />
+          <Plus className="h-4 w-4" />
           Add person
         </Button>
       )}

@@ -60,7 +60,7 @@ export function TeamManagerDialogs({
   return (
     <>
       <Dialog open={isInviteOpen} onOpenChange={setIsInviteOpen}>
-        <DialogContent className="rounded-3xl sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <form
             className="contents"
             onSubmit={(event) => {
@@ -69,7 +69,7 @@ export function TeamManagerDialogs({
             }}
           >
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">
+              <DialogTitle>
                 Invite a teammate
               </DialogTitle>
             </DialogHeader>
@@ -84,7 +84,6 @@ export function TeamManagerDialogs({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="teammate@example.com"
-                  className="h-11 rounded-xl"
                   autoFocus
                   required
                 />
@@ -100,7 +99,7 @@ export function TeamManagerDialogs({
                       setRole(value as InvitationRole)
                     }
                   >
-                    <SelectTrigger id="invite-role" className="h-11 rounded-xl">
+                    <SelectTrigger id="invite-role">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -122,7 +121,7 @@ export function TeamManagerDialogs({
                     value={expiresInDays}
                     onValueChange={(value) => setExpiresInDays(value || '7')}
                   >
-                    <SelectTrigger id="invite-expiry" className="h-11 rounded-xl">
+                    <SelectTrigger id="invite-expiry">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -144,19 +143,17 @@ export function TeamManagerDialogs({
                 variant="ghost"
                 onClick={() => setIsInviteOpen(false)}
                 disabled={isSaving}
-                className="rounded-xl"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={!email.trim() || isSaving}
-                className="rounded-xl bg-emerald-700 font-bold hover:bg-emerald-800"
               >
                 {isSaving ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <UserPlus className="mr-2 h-4 w-4" />
+                  <UserPlus className="h-4 w-4" />
                 )}
                 Create invitation
               </Button>
@@ -170,7 +167,7 @@ export function TeamManagerDialogs({
           <DialogHeader>
             <DialogTitle>Already Invited</DialogTitle>
           </DialogHeader>
-          <div className="py-4 text-slate-500">
+          <div className="py-4 text-muted-foreground">
             This person has already been invited. Do you want to resend the invitation? This will rotate the link and send a new email.
           </div>
           <DialogFooter>
@@ -185,7 +182,6 @@ export function TeamManagerDialogs({
                   setEmail('');
                 }
               }}
-              className="bg-emerald-700 font-bold hover:bg-emerald-800"
             >
               Resend Invitation
             </Button>
