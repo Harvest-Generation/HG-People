@@ -1,6 +1,7 @@
 // <!-- AGENT: INTEGRATION -->
 import { spawnSync } from 'node:child_process';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { testDatabaseUrl } from '../../support/database-url.mjs';
 import { assertSafeE2EEnvironment } from './supabase-admin';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -48,9 +49,7 @@ export function removeChurches(churchIds: string[]) {
   if (churchIds.length === 0) return;
   assertSafeE2EEnvironment();
   const ids = churchIds.map(assertUuid);
-  const databaseUrl =
-    process.env.SUPABASE_DB_URL ??
-    'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
+  const databaseUrl = testDatabaseUrl();
   const databaseHost = new URL(databaseUrl.replace(/^postgresql:/, 'http:')).hostname;
   if (!['127.0.0.1', 'localhost', '::1'].includes(databaseHost)) {
     throw new Error(`Refusing direct cleanup against non-local database host ${databaseHost}`);

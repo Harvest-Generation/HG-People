@@ -3,6 +3,7 @@ import { expect, test, type Browser, type Page } from '@playwright/test';
 import { execFile } from 'node:child_process';
 import crypto from 'node:crypto';
 import { promisify } from 'node:util';
+import { testDatabaseUrl } from '../support/database-url.mjs';
 import { loginThroughUi } from './helpers/auth';
 import { cleanupTenants, E2ETenant, type TestUser } from './helpers/seed-tenant';
 import { insertOne } from './helpers/supabase-admin';
@@ -21,7 +22,6 @@ let healthyOwner: TestUser;
 let warningOwner: TestUser;
 let platformAdmin: TestUser;
 const execFileAsync = promisify(execFile);
-const databaseUrl = process.env.TEST_DATABASE_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
 
 async function withUserPage(
   browser: Browser,
@@ -111,7 +111,7 @@ test('healthy and warning states remain distinct from critical', async ({ browse
 
 test('a failed summary renders unavailable instead of healthy', async ({ browser }) => {
   await execFileAsync('psql', [
-    databaseUrl,
+    testDatabaseUrl(),
     '-v',
     'ON_ERROR_STOP=1',
     '-c',
@@ -125,7 +125,7 @@ test('a failed summary renders unavailable instead of healthy', async ({ browser
     });
   } finally {
     await execFileAsync('psql', [
-      databaseUrl,
+      testDatabaseUrl(),
       '-v',
       'ON_ERROR_STOP=1',
       '-c',

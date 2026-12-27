@@ -10,7 +10,7 @@ Review the work in phases:
 
 ## Verify locally
 
-Use a disposable Supabase instance with the repository migrations applied. Set the app's local Supabase URL and keys and export `TEST_DATABASE_URL` for the same instance before running browser tests. The operational-health test temporarily revokes and restores an RPC grant on that database.
+Use a disposable Supabase instance with the repository migrations applied. Set the app's local Supabase URL and keys before running browser tests. Direct SQL goes to the same local stack, one port above the API; export `TEST_DATABASE_URL` only if yours differs. The operational-health test temporarily revokes and restores an RPC grant on that database.
 
 ```sh
 npm ci
