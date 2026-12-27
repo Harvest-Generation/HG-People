@@ -51,7 +51,7 @@ export function SelfSignupForm() {
   };
 
   return (
-    <Card className="w-full max-w-md rounded-2xl border-slate-200 bg-white">
+    <Card className="hg-rise w-full max-w-md rounded-3xl bg-white">
       <CardHeader className="space-y-2 px-5 pt-6 sm:px-9 sm:pt-8">
         <div className="text-xs font-semibold text-emerald-700">
           Profile access
@@ -69,7 +69,7 @@ export function SelfSignupForm() {
             <p className="rounded-2xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-800">
               {message}
             </p>
-            <Link href="/login" className="text-sm font-semibold text-emerald-700">
+            <Link href="/login" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary hover:underline">
               Return to sign in
             </Link>
           </div>

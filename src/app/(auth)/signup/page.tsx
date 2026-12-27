@@ -17,7 +17,7 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
 
   if (invitationToken && !invitation) {
     return (
-      <Card className="w-full max-w-md rounded-2xl border-slate-200 bg-white">
+      <Card className="hg-rise w-full max-w-md rounded-3xl bg-white">
         <CardHeader className="space-y-2 px-5 pt-6 sm:px-9 sm:pt-8 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
             <AlertCircle className="h-6 w-6 text-destructive" />

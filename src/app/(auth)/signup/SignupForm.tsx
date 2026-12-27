@@ -89,7 +89,7 @@ export function SignupForm({
   };
 
   return (
-    <Card className="w-full max-w-xl rounded-2xl border-slate-200 bg-white">
+    <Card className="hg-rise w-full max-w-xl rounded-3xl bg-white">
       <CardHeader className="space-y-2 px-5 pt-6 sm:px-9 sm:pt-8 text-left">
         <div className="text-xs font-semibold text-emerald-700">
           You&apos;re invited
@@ -259,7 +259,7 @@ export function SignupForm({
             Already have an account?{' '}
             <Link
               href="/login"
-              className="font-semibold text-primary hover:underline"
+              className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
             >
               Sign in
             </Link>

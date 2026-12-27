@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { PublicHeader } from '@/components/landing/PublicHeader';
 import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveAuthenticatedHome } from '@/lib/platform-auth';
@@ -51,7 +52,7 @@ export default async function ClaimPendingPage() {
         <p className="mt-3 text-sm font-semibold text-foreground">{user.email}</p>
         <Link
           href="/login"
-          className={buttonVariants({ variant: 'outline', className: 'mt-7' })}
+          className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-7')}
         >
           Return to sign in
         </Link>
