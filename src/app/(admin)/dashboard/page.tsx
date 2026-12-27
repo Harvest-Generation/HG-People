@@ -4,7 +4,8 @@ import { ArrowRight, CalendarPlus, Search, SquareCheckBig, UserPlus } from 'luci
 import { EmptyState, PanelHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { PersonAvatar, PersonStatus } from '@/components/people/PersonIdentity';
 import { FollowUpRows, type FollowUp } from '@/components/workflows/FollowUpRows';
-import { formatDistanceToNow, startOfMonth } from 'date-fns';
+import { formatDistanceToNow } from 'date-fns';
+import { churchMonthStart, churchToday } from '@/lib/church-time';
 import { createServiceClient } from '@/lib/supabase/server';
 import { requireTenantContext } from '@/lib/tenant-context';
 import { displayIdFor } from '@/lib/display-ids';
@@ -81,7 +82,7 @@ export default async function DashboardPage() {
         )
       `)
       .eq('church_id', churchId)
-      .gte('created_at', startOfMonth(new Date()).toISOString())
+      .gte('created_at', churchMonthStart())
       .order('created_at', { ascending: false })
       .limit(8)),
     perf.track('dashboard.overdue_cards', supabase
@@ -98,7 +99,7 @@ export default async function DashboardPage() {
       .eq('workflows.church_id', churchId)
       .is('completed_at', null)
       .not('due_date', 'is', null)
-      .lt('due_date', new Date().toISOString())
+      .lt('due_date', churchToday())
       .order('due_date', { ascending: true })
       .limit(5)),
     canManage

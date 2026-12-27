@@ -173,14 +173,19 @@ test('new connect-form submission creates one person with idempotent tag, workfl
 
   assert.equal(first.response.status, 200);
   assert.equal(retry.response.status, 200);
-  assert.equal(retry.body.person_id, first.body.person_id);
+  assert.equal(retry.body.idempotency_key, first.body.idempotency_key);
+  assert.equal(first.body.person_id, undefined, 'public response must not reveal person ids');
+  assert.equal(first.body.found, undefined, 'public response must not reveal whether someone exists');
   assert.equal(changedRetry.response.status, 409);
 
+  const { data: created, error: createdError } = await admin
+    .from('people').select('id').eq('church_id', churchId).eq('email', payload.email).single();
+  if (createdError) throw createdError;
   const [{ count: peopleCount }, { count: tagCount }, { count: cardCount }, { count: eventCount }] = await Promise.all([
     admin.from('people').select('id', { count: 'exact', head: true }).eq('church_id', churchId).eq('email', payload.email),
-    admin.from('person_tags').select('person_id', { count: 'exact', head: true }).eq('church_id', churchId).eq('person_id', first.body.person_id).eq('tag_id', tagId),
-    admin.from('workflow_cards').select('id', { count: 'exact', head: true }).eq('church_id', churchId).eq('person_id', first.body.person_id).eq('workflow_id', workflowId),
-    admin.from('person_events').select('id', { count: 'exact', head: true }).eq('church_id', churchId).eq('person_id', first.body.person_id).eq('event_type', 'connect_form_submitted'),
+    admin.from('person_tags').select('person_id', { count: 'exact', head: true }).eq('church_id', churchId).eq('person_id', created.id).eq('tag_id', tagId),
+    admin.from('workflow_cards').select('id', { count: 'exact', head: true }).eq('church_id', churchId).eq('person_id', created.id).eq('workflow_id', workflowId),
+    admin.from('person_events').select('id', { count: 'exact', head: true }).eq('church_id', churchId).eq('person_id', created.id).eq('event_type', 'connect_form_submitted'),
   ]);
 
   assert.equal(peopleCount, 1);
@@ -214,8 +219,8 @@ test('existing person conflicting values create proposals without overwriting st
   }, `conflict-${suffix}`);
 
   assert.equal(result.response.status, 200);
-  assert.equal(result.body.person_id, person.id);
-  assert.equal(result.body.found, true);
+  assert.equal(result.body.person_id, undefined);
+  assert.equal(result.body.found, undefined);
 
   const { data: updated } = await admin
     .from('people')

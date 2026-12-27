@@ -294,7 +294,7 @@ export function EventForm({ event, workflows }: EventFormProps) {
         </CardContent>
       </Card>
 
-      <div className="sticky bottom-3 z-20 mt-8 flex flex-col-reverse justify-end gap-3 rounded-2xl border border-slate-200 bg-white/92 p-3 shadow-[0_20px_55px_-30px_rgba(15,23,42,0.45)] backdrop-blur-xl sm:flex-row">
+      <div className="sticky bottom-[calc(4.375rem+env(safe-area-inset-bottom))] z-20 md:bottom-3 mt-8 flex flex-col-reverse justify-end gap-3 rounded-2xl border border-slate-200 bg-white/92 p-3 shadow-[0_20px_55px_-30px_rgba(15,23,42,0.45)] backdrop-blur-xl sm:flex-row">
         <Button variant="outline" type="button" onClick={() => window.history.back()} disabled={isSubmitting} className="h-10 rounded-xl px-5">
           Cancel
         </Button>
