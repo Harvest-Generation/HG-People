@@ -12,7 +12,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { EmptyState, PanelHeader } from '@/components/workspace/Workspace';
 import { cn } from '@/lib/utils';
 import {
-  addDays, churchDateTimeToIso, CHURCH_TIME_ZONE, formatChurchRange, isoToChurchDateTime,
+  addDays, churchDateTimeToIso, CHURCH_TIME_ZONE, formatChurchRange, isoToChurchDateTime, overlapsRange,
   type BookingConflict, type Room, type RoomBookingView,
 } from '@/lib/rooms/shared';
 
@@ -48,7 +48,9 @@ async function sendJson(url: string, method: string, body: unknown) {
   return { ok: res.ok, json };
 }
 
-function SlotFields({ slot, setSlot, rooms }: { slot: Slot; setSlot: (slot: Slot) => void; rooms: Room[] }) {
+function SlotFields({ slot, setSlot, rooms, bookedRoomIds = [] }: { slot: Slot; setSlot: (slot: Slot) => void; rooms: Room[]; bookedRoomIds?: string[] }) {
+  // A deactivated room stays listed for a booking that has it, so it can be unticked.
+  const choices = rooms.filter((room) => room.is_active || bookedRoomIds.includes(room.id));
   const toggleRoom = (id: string) =>
     setSlot({ ...slot, roomIds: slot.roomIds.includes(id) ? slot.roomIds.filter((roomId) => roomId !== id) : [...slot.roomIds, id] });
   return (
@@ -62,10 +64,10 @@ function SlotFields({ slot, setSlot, rooms }: { slot: Slot; setSlot: (slot: Slot
         </label>
         {!slot.wholeChurch && (
           <div className="grid gap-2 sm:grid-cols-2">
-            {rooms.filter((room) => room.is_active).map((room) => (
+            {choices.map((room) => (
               <label key={room.id} className="flex min-h-11 items-center gap-2 rounded-lg border px-3">
                 <input type="checkbox" checked={slot.roomIds.includes(room.id)} onChange={() => toggleRoom(room.id)} />
-                {room.name}
+                {room.name}{!room.is_active && <span className="text-xs text-muted-foreground">not bookable, untick to save</span>}
               </label>
             ))}
           </div>
@@ -231,7 +233,7 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
                     {days.map((day) => {
                       const from = churchDateTimeToIso(day, '00:00');
                       const to = churchDateTimeToIso(addDays(day, 1), '00:00');
-                      const cell = bookings.filter((booking) => booking.room_ids.includes(room.id) && booking.start_at < to && booking.end_at > from);
+                      const cell = bookings.filter((booking) => booking.room_ids.includes(room.id) && overlapsRange(booking, from, to));
                       return (
                         <td key={day} className={cn('border-b p-1', day === today && 'bg-primary/5')}>
                           <div className="flex flex-col gap-1">
@@ -306,7 +308,7 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
                   run(() => sendJson(`/api/admin/room-bookings/${selected.id}`, 'PATCH', { action: 'move', ...slotPayload(slot), note: note || null }),
                     selected.requester_email ? 'Booking changed. The requester has been emailed.' : 'Booking changed.', () => setSelected(null));
                 }}>
-                  <SlotFields slot={slot} setSlot={setSlot} rooms={rooms} />
+                  <SlotFields slot={slot} setSlot={setSlot} rooms={rooms} bookedRoomIds={selected.room_ids} />
                   {selected.requester_email && (
                     <label className="block space-y-1.5 text-sm font-medium">Note to the requester <span className="text-muted-foreground">(optional)</span>
                       <Textarea value={note} maxLength={2000} onChange={(e) => setNote(e.target.value)} placeholder="Why the booking moved" />

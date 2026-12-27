@@ -17,8 +17,8 @@ import { formatChurchRange, type EventRooms, type Room } from '@/lib/rooms/share
 interface EventFormProps {
   event?: Event;
   workflows?: { id: string; name: string }[];
-  /** Active rooms, for the onsite picker. */
-  rooms: Pick<Room, 'id' | 'name'>[];
+  /** Active rooms for the onsite picker, plus any deactivated room this event still has. */
+  rooms: Pick<Room, 'id' | 'name' | 'is_active'>[];
   /** The rooms the event has booked now. */
   eventRooms?: EventRooms;
 }
@@ -150,7 +150,7 @@ export function EventForm({ event, workflows, rooms, eventRooms }: EventFormProp
                             { shouldValidate: form.formState.isSubmitted },
                           )}
                         />
-                        {room.name}
+                        {room.name}{!room.is_active && <span className="text-xs text-muted-foreground">not bookable, untick to move the event</span>}
                       </label>
                     ))}
                   </div>

@@ -105,6 +105,59 @@ test('declining frees the room; an override cannot move a booking onto a taken r
   assert.equal(moved.error, 'slot_taken');
 });
 
+test('a room added or reactivated later joins upcoming whole church bookings', async () => {
+  const own = await book({ kind: 'admin', status: 'confirmed', roomIds: [rooms.Foyer], start: at(121), end: at(122) });
+  await admin.from('rooms').update({ is_active: false }).eq('id', rooms.Foyer);
+  assert.ok((await book({ kind: 'admin', status: 'confirmed', wholeChurch: true, start: at(120), end: at(124) })).booking_id);
+
+  const added = await insertOne('rooms', { church_id: church.id, name: 'Prayer Room', sort_order: 9 });
+  assert.equal((await book({ kind: 'admin', status: 'confirmed', roomIds: [added.id], start: at(120), end: at(121) })).error, 'slot_taken');
+
+  const { error: refused } = await admin.from('rooms').update({ is_active: true }).eq('id', rooms.Foyer);
+  assert.equal(refused?.code, '23P01');
+  assert.match(refused.message, /15 Jan 2030/);
+
+  await admin.from('room_bookings').update({ status: 'cancelled' }).eq('id', own.booking_id);
+  const { error } = await admin.from('rooms').update({ is_active: true }).eq('id', rooms.Foyer);
+  assert.equal(error, null);
+  assert.equal((await book({ kind: 'admin', status: 'confirmed', roomIds: [rooms.Foyer], start: at(120), end: at(121) })).error, 'slot_taken');
+});
+
+test('simultaneous bookings of one slot give one winner and no database errors', async () => {
+  for (let day = 0; day < 10; day += 1) {
+    const slot = { kind: 'admin', status: 'confirmed', wholeChurch: true, start: at(240 + day * 24), end: at(242 + day * 24) };
+    const results = await Promise.all(Array.from({ length: 6 }, () => book(slot)));
+    assert.equal(results.filter((result) => result.booking_id).length, 1);
+    assert.equal(results.filter((result) => result.error === 'slot_taken').length, 5);
+  }
+});
+
+test('a repeat series saves every date or none', async () => {
+  const series = async (slots) => {
+    const { data, error } = await admin.rpc('create_room_booking_series', {
+      p_church_id: church.id, p_kind: 'admin', p_room_ids: [rooms['Main Hall']], p_whole_church: false,
+      p_slots: slots, p_details: { purpose: 'Rehearsal' }, p_series_id: crypto.randomUUID(), p_created_by: null,
+    });
+    return { data, error };
+  };
+  const slot = (week) => ({ start_at: at(600 + week * 168), end_at: at(601 + week * 168) });
+  const saved = async () => (await admin.from('room_bookings').select('id', { count: 'exact', head: true })
+    .eq('church_id', church.id).eq('purpose', 'Rehearsal')).count;
+
+  await book({ kind: 'admin', status: 'confirmed', roomIds: [rooms['Main Hall']], start: slot(1).start_at, end: slot(1).end_at });
+  const clash = await series([slot(0), slot(1), slot(2)]);
+  assert.equal(clash.data.error, 'slot_taken');
+  assert.equal(clash.data.clashes.length, 1);
+  assert.equal(clash.data.clashes[0].conflicts[0].room_name, 'Main Hall');
+  assert.equal(await saved(), 0);
+
+  assert.ok((await series([slot(0), { start_at: 'not a date', end_at: 'x' }])).error);
+  assert.equal(await saved(), 0, 'a failure partway keeps nothing');
+
+  assert.equal((await series([slot(0), slot(2), slot(3)])).data.booking_ids.length, 3);
+  assert.equal(await saved(), 3);
+});
+
 test('bookings stay inside their church', async () => {
   assert.equal((await book({ kind: 'admin', status: 'confirmed', roomIds: [rooms.other], start: at(96), end: at(97) })).error, 'room_not_found');
 

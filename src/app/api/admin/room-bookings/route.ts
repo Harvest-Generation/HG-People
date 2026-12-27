@@ -7,7 +7,11 @@ import { bookingRpcError } from '@/lib/rooms/server';
 import { createServiceClient } from '@/lib/supabase/server';
 import { adminApiError, requireTenantContext } from '@/lib/tenant-context';
 
-type RpcResult = { booking_id?: string; error?: string; conflicts?: BookingConflict[] };
+type SeriesResult = {
+  booking_ids?: string[];
+  error?: string;
+  clashes?: { start_at: string; end_at: string; conflicts: BookingConflict[] }[];
+};
 
 /**
  * Staff booking or room closure, confirmed straight away, optionally repeating weekly.
@@ -23,41 +27,27 @@ export async function POST(request: Request) {
     }
     const input = parsed.data;
     const occurrences = repeatOccurrences(input.start_at, input.end_at, input.repeat);
+    if (occurrences.length === 0) return NextResponse.json({ error: 'The repeat must end after the first date' }, { status: 400 });
     const seriesId = occurrences.length > 1 ? randomUUID() : null;
-    const supabase = createServiceClient();
-
-    const created: string[] = [];
-    const clashes: { start_at: string; end_at: string; conflicts: BookingConflict[] }[] = [];
-    for (const occurrence of occurrences) {
-      const { data, error } = await supabase.rpc('create_room_booking', {
-        p_church_id: churchId,
-        p_kind: input.kind,
-        p_status: 'confirmed',
-        p_room_ids: input.room_ids,
-        p_whole_church: input.whole_church,
-        p_start: occurrence.start_at,
-        p_end: occurrence.end_at,
-        p_details: { purpose: input.purpose, ministry: input.ministry },
-        p_series_id: seriesId,
-        p_created_by: user.id,
-      });
-      if (error) throw error;
-      const result = data as RpcResult;
-      if (result.booking_id) created.push(result.booking_id);
-      else if (result.error === 'slot_taken') clashes.push({ ...occurrence, conflicts: result.conflicts ?? [] });
-      else {
-        if (created.length) await supabase.from('room_bookings').delete().eq('church_id', churchId).in('id', created);
-        return bookingRpcError(result)!;
-      }
-    }
-
-    if (clashes.length) {
-      if (created.length) await supabase.from('room_bookings').delete().eq('church_id', churchId).in('id', created);
+    const { data, error } = await createServiceClient().rpc('create_room_booking_series', {
+      p_church_id: churchId,
+      p_kind: input.kind,
+      p_room_ids: input.room_ids,
+      p_whole_church: input.whole_church,
+      p_slots: occurrences,
+      p_details: { purpose: input.purpose, ministry: input.ministry },
+      p_series_id: seriesId,
+      p_created_by: user.id,
+    });
+    if (error) throw error;
+    const { booking_ids: created, clashes, error: failure } = data as SeriesResult;
+    if (clashes) {
       return NextResponse.json(
-        { error: clashes.length === 1 ? 'That time is already booked' : `${clashes.length} of ${occurrences.length} dates are already booked`, code: 'slot_taken', clashes },
+        { error: occurrences.length === 1 ? 'That time is already booked' : `${clashes.length} of ${occurrences.length} dates are already booked`, code: 'slot_taken', clashes },
         { status: 409 },
       );
     }
+    if (!created) return bookingRpcError({ error: failure })!;
 
     await recordAuditLog({
       churchId, actor: user, action: input.kind === 'closure' ? 'room_booking.closure_created' : 'room_booking.created',

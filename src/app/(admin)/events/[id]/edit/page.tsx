@@ -53,7 +53,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
       .eq('church_id', churchId)
       .eq('is_active', true)
       .order('name'),
-    supabase.from('rooms').select('id, name').eq('church_id', churchId).eq('is_active', true).order('sort_order'),
+    supabase.from('rooms').select('id, name, is_active').eq('church_id', churchId).order('sort_order'),
     loadEventBooking(churchId, event.id),
   ]);
 
@@ -116,7 +116,7 @@ export default async function EditEventPage({ params }: { params: Promise<{ id: 
         <EventForm
           event={event as Event}
           workflows={workflows || undefined}
-          rooms={rooms ?? []}
+          rooms={(rooms ?? []).filter((room) => room.is_active || booking?.room_ids.includes(room.id))}
           eventRooms={booking ?? undefined}
         />
       </div>
