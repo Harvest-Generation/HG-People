@@ -1,5 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
 import {
   adminApiError,
   requireTenantContext,
@@ -172,9 +172,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         if (tagsError) throw tagsError;
 
         // Trigger workflow automations async (don't block the request)
-        triggerWorkflowsForTags(churchId, personId, tags).catch((err) => {
+        after(() => triggerWorkflowsForTags(churchId, personId, tags).catch((err) => {
           console.error('Failed to trigger tag workflows:', err);
-        });
+        }));
       }
     }
 

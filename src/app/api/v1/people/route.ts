@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { validateApiKey } from '@/lib/api-auth';
 import { triggerWorkflowsForTags } from '@/lib/workflows/trigger-tags';
 import { createServiceClient } from '@/lib/supabase/server';
@@ -179,9 +179,9 @@ export async function POST(request: NextRequest) {
       if (tagsError) throw tagsError;
 
       // Trigger workflow automations async
-      triggerWorkflowsForTags(churchId, person.id, tagIds).catch((err) => {
+      after(() => triggerWorkflowsForTags(churchId, person.id, tagIds).catch((err) => {
         console.error('Failed to trigger tag workflows:', err);
-      });
+      }));
     }
 
     // Await webhook to prevent termination

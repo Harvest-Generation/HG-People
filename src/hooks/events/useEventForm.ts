@@ -145,10 +145,21 @@ export function useEventForm(event?: Event) {
       const eventId = responseData.id;
       const eventDisplayId = responseData.display_id || responseData.id;
 
-      if (coverFile) await uploadImage(eventId, coverFile, 'cover');
-      if (qrFile && watchPrice > 0) await uploadImage(eventId, qrFile, 'qr');
+      // The event is saved now. An image failure must not keep a new-event form open,
+      // or pressing Save again creates a second event.
+      let imageError: unknown = null;
+      try {
+        if (coverFile) await uploadImage(eventId, coverFile, 'cover');
+        if (qrFile && watchPrice > 0) await uploadImage(eventId, qrFile, 'qr');
+      } catch (error: unknown) {
+        imageError = error;
+      }
 
-      if (forcePublish) {
+      if (imageError) {
+        toast.warning(`Saved, but an image didn't upload: ${imageError instanceof Error ? imageError.message : 'please try again'}`);
+        if (isEdit) router.refresh();
+        else router.push(`/events/${eventDisplayId}/edit`);
+      } else if (forcePublish) {
         toast.success('Event published successfully!');
         router.push('/events');
       } else {

@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
 import { validateApiKey } from '@/lib/api-auth';
 import { createServiceClient } from '@/lib/supabase/server';
 import { adminApiError } from '@/lib/tenant-context';
@@ -162,9 +162,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
         await supabase.from('person_tags').insert(tagInserts);
 
         // Trigger workflow automations async
-        triggerWorkflowsForTags(churchId, personId, tagIds).catch((err) => {
+        after(() => triggerWorkflowsForTags(churchId, personId, tagIds).catch((err) => {
           console.error('Failed to trigger tag workflows:', err);
-        });
+        }));
       }
     }
 
