@@ -74,7 +74,7 @@ export function PublicConnectForm({ submitPath, title }: { submitPath: string; t
     return (
       <div className="py-10 text-center" role="status" aria-live="polite">
         <CheckCircle2 className="mx-auto h-12 w-12 text-emerald-600" />
-        <h3 className="mt-4 text-xl font-bold text-slate-950">Thanks for connecting</h3>
+        <h3 className="mt-4 text-xl font-semibold text-foreground">Thanks for connecting</h3>
         <p className="mt-2 text-sm leading-6 text-slate-600">
           Your details were submitted to the team for {title}.
         </p>
@@ -144,12 +144,11 @@ export function PublicConnectForm({ submitPath, title }: { submitPath: string; t
         </p>
       )}
       <Button
-        type="submit"
+        type="submit" size="lg"
         disabled={isSubmitting}
-        aria-busy={isSubmitting}
-        className="h-11 w-full rounded-xl bg-emerald-700 font-bold hover:bg-emerald-800"
+        aria-busy={isSubmitting} className="w-full"
       >
-        {isSubmitting && <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" />}
+        {isSubmitting && <Loader2 aria-hidden="true" className="h-4 w-4 animate-spin" />}
         {isSubmitting ? 'Submitting details' : 'Submit details'}
       </Button>
     </form>

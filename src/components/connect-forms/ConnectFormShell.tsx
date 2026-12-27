@@ -1,5 +1,6 @@
 // <!-- AGENT: FRONTEND -->
-import { HeartHandshake, ShieldCheck } from 'lucide-react';
+import { ShieldCheck } from 'lucide-react';
+import { PublicHeader } from '@/components/landing/PublicHeader';
 import { PublicConnectForm } from '@/components/connect-forms/PublicConnectForm';
 import type { ResolvedConnectForm } from '@/lib/connectFormResolver';
 
@@ -10,27 +11,16 @@ interface ConnectFormShellProps {
 
 export function ConnectFormShell({ form, submitPath }: ConnectFormShellProps) {
   return (
-    <main className="min-h-screen bg-[#f5f7f3] text-slate-950">
-      <header className="border-b border-white/10 bg-emerald-950 text-white">
-        <div className="mx-auto flex h-16 max-w-5xl items-center gap-3 px-5 sm:px-8">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-400 text-emerald-950">
-            <HeartHandshake className="h-5 w-5" />
-          </div>
-          <div>
-            <div className="text-[9px] font-bold uppercase tracking-[0.17em] text-emerald-300">
-              HarvestGen
-            </div>
-            <div className="text-sm font-bold">Connect</div>
-          </div>
-        </div>
-      </header>
+    <div className="min-h-dvh">
+      <PublicHeader />
+      <main>
 
-      <div className="mx-auto grid max-w-5xl gap-8 px-5 py-10 sm:px-8 sm:py-16 lg:grid-cols-[1fr_440px] lg:items-start">
+      <div className="mx-auto grid max-w-5xl gap-7 px-4 py-8 sm:px-8 sm:py-16 lg:grid-cols-[1fr_440px] lg:items-start">
         <section>
-          <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-700">
+          <div className="text-sm font-medium text-primary">
             Stay connected
           </div>
-          <h1 className="mt-3 max-w-2xl text-4xl font-bold text-slate-950 sm:text-5xl">
+          <h1 className="mt-2 max-w-2xl text-[2.25rem] font-semibold leading-[1.08] tracking-[-0.028em] text-balance sm:text-5xl">
             {form.title}
           </h1>
           {form.description && (
@@ -38,7 +28,7 @@ export function ConnectFormShell({ form, submitPath }: ConnectFormShellProps) {
               {form.description}
             </p>
           )}
-          <div className="mt-8 flex items-center gap-2 text-sm font-semibold text-slate-500">
+          <div className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
             <ShieldCheck className="h-4 w-4 text-emerald-700" />
             Your details are sent securely to the church team.
           </div>
@@ -46,15 +36,16 @@ export function ConnectFormShell({ form, submitPath }: ConnectFormShellProps) {
 
         <section
           aria-labelledby="connect-details-heading"
-          className="rounded-3xl border border-slate-200 bg-white p-5 shadow-[0_30px_80px_-45px_rgba(15,23,42,0.45)] sm:p-7"
+          className="rounded-3xl bg-white p-5 sm:p-7 shadow-(--surface-shadow)"
         >
-          <h2 id="connect-details-heading" className="text-xl font-bold text-slate-950">
+          <h2 id="connect-details-heading" className="text-xl font-semibold text-foreground">
             Your details
           </h2>
-          <p className="mt-1 text-sm text-slate-500">Fields marked required must be completed.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Fields marked required must be completed.</p>
           <PublicConnectForm submitPath={submitPath} title={form.title} />
         </section>
       </div>
-    </main>
+      </main>
+    </div>
   );
 }

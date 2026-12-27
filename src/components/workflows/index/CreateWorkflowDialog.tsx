@@ -45,7 +45,6 @@ export function CreateWorkflowDialog({
                 setFormData({ ...formData, name: event.target.value })
               }
               placeholder="e.g. New Visitor Journey"
-              autoFocus
             />
           </div>
           <div>

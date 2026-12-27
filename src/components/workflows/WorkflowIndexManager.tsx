@@ -15,8 +15,8 @@ export function WorkflowIndexManager() {
       <button type="button" className="workspace-button" data-primary onClick={() => setIsDialogOpen(true)}>
         <Plus size={16} aria-hidden="true" /> New workflow
       </button>
-      {isDialogOpen && <CreateWorkflowDialog isOpen={isDialogOpen} setIsOpen={setIsDialogOpen}
-        formData={formData} setFormData={setFormData} isSaving={isSaving} onSave={handleCreate} />}
+      <CreateWorkflowDialog isOpen={isDialogOpen} setIsOpen={setIsDialogOpen}
+        formData={formData} setFormData={setFormData} isSaving={isSaving} onSave={handleCreate} />
     </>
   );
 }

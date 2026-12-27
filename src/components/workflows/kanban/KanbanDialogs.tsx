@@ -84,7 +84,6 @@ export function KanbanDialogs({
               value={newStepName}
               onChange={(event) => setNewStepName(event.target.value)}
               placeholder="e.g. Welcome message sent"
-              autoFocus
             />
             <label className="mb-2 mt-4 block text-sm font-semibold text-slate-700">
               Days to complete

@@ -133,7 +133,7 @@ function SectionShell<T>({
       </dl>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
         <p className="text-slate-600"><span className="font-semibold text-slate-800">Operator action:</span> {action}</p>
-        {href ? <Link className="font-semibold text-primary hover:underline" href={href}>Open management page</Link> : null}
+        {href ? <Link className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline" href={href}>Open management page</Link> : null}
       </div>
     </section>
   );

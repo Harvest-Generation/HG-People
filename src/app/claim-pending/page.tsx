@@ -1,5 +1,8 @@
 // <!-- AGENT: FRONTEND -->
 import Link from 'next/link';
+import { PublicHeader } from '@/components/landing/PublicHeader';
+import { buttonVariants } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { resolveAuthenticatedHome } from '@/lib/platform-auth';
@@ -35,23 +38,26 @@ export default async function ClaimPendingPage() {
   if (home !== '/claim-pending') redirect(home);
 
   return (
-    <main className="grid min-h-screen place-items-center bg-[#f5f7f3] p-6">
-      <section className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-        <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+    <div className="flex min-h-dvh flex-col">
+      <PublicHeader />
+    <main className="grid flex-1 place-items-center px-4 py-10">
+      <section className="w-full max-w-lg rounded-3xl bg-white px-6 py-10 text-center shadow-(--surface-shadow)">
+        <div className="text-sm font-medium text-primary">
           Account verification
         </div>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-950">
+        <h1 className="mt-3 text-[1.75rem] font-semibold tracking-[-0.024em]">
           {copy.title}
         </h1>
         <p className="mt-4 leading-7 text-slate-600">{copy.body}</p>
-        <p className="mt-3 text-sm font-semibold text-slate-900">{user.email}</p>
+        <p className="mt-3 text-sm font-semibold text-foreground">{user.email}</p>
         <Link
           href="/login"
-          className="mt-7 inline-flex rounded-xl border border-slate-200 px-4 py-2 text-sm font-bold text-slate-700"
+          className={cn(buttonVariants({ variant: 'outline', size: 'lg' }), 'mt-7')}
         >
           Return to sign in
         </Link>
       </section>
     </main>
+    </div>
   );
 }

@@ -65,17 +65,17 @@ export default function LoginPage() {
   };
 
   return (
-    <Card className="hg-rise w-full max-w-md rounded-2xl border-[#e3e8e2] bg-white shadow-[0_24px_48px_-32px_rgba(15,42,30,0.35)]">
-      <CardHeader className="space-y-2 px-7 pt-8 text-left sm:px-9">
-        <div className="text-[15px] text-[#047857]">Welcome back</div>
-        <CardTitle className="text-3xl font-normal tracking-[-0.02em] text-[#0f1f17]">Sign in to People</CardTitle>
-        <CardDescription className="text-base text-[#4a5a51]">
+    <Card className="hg-rise w-full max-w-md rounded-3xl bg-white">
+      <CardHeader className="space-y-2 px-5 pt-6 sm:px-9 sm:pt-8 text-left">
+        <div className="text-[15px] text-primary">Welcome back</div>
+        <CardTitle className="text-[1.75rem] font-semibold tracking-[-0.024em] text-foreground">Sign in to People</CardTitle>
+        <CardDescription className="text-base text-muted-foreground">
           {loginMethod === 'magic_link' 
             ? "Enter your church email and we'll send you a magic link."
             : "Enter your church email and password to sign in."}
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-7 pb-8 sm:px-9">
+      <CardContent className="px-5 pb-6 sm:px-9 sm:pb-8">
         {success ? (
           <div className="text-center py-6 space-y-4">
             <div className="text-emerald-600 bg-emerald-100 rounded-full h-12 w-12 flex items-center justify-center mx-auto mb-4">
@@ -85,7 +85,7 @@ export default function LoginPage() {
             </div>
             <p className="text-lg font-medium text-foreground">Check your email</p>
             <p className="text-muted-foreground">A sign-in link is on its way to {email}.</p>
-            <Button variant="outline" onClick={() => setSuccess(false)} className="mt-4 h-11 rounded-[10px]">
+            <Button variant="outline" onClick={() => setSuccess(false)} className="mt-4">
               Back to sign in
             </Button>
           </div>
@@ -93,7 +93,7 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-[15px] font-medium text-[#0f1f17]">Email</Label>
+                <Label htmlFor="email" className="text-[15px] font-medium text-foreground">Email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -101,38 +101,35 @@ export default function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  required
-                  className="h-12 w-full rounded-[10px] border-[#c3cdc6] text-base"
+                  required className="w-full"
                 />
               </div>
 
               {loginMethod === 'password' && (
-                <div className="space-y-2 animate-in fade-in slide-in-from-top-2">
-                  <Label htmlFor="password" className="text-[15px] font-medium text-[#0f1f17]">Password</Label>
+                <div className="space-y-2">
+                  <Label htmlFor="password" className="text-[15px] font-medium text-foreground">Password</Label>
                   <Input
                     id="password"
                     type="password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    required
-                    className="h-12 w-full rounded-[10px] border-[#c3cdc6] text-base"
+                    required className="w-full"
                   />
                 </div>
               )}
             </div>
 
-            {error && <div role="alert" className="rounded-[10px] border border-[#f5d0a9] bg-[#fff7ed] px-3 py-2.5 text-sm text-[#9a3412]">{error}</div>}
+            {error && <div role="alert" className="rounded-xl bg-(--attention-bg) px-3.5 py-2.5 text-sm text-(--attention)">{error}</div>}
             
-            <Button type="submit" className="h-12 w-full rounded-[10px] bg-[#047857] text-base font-medium text-white transition-[background-color,transform] hover:bg-[#065f46] active:scale-[.98]" disabled={isLoading || !email || (loginMethod === 'password' && !password)}>
+            <Button type="submit" size="lg" className="w-full" disabled={isLoading || !email || (loginMethod === 'password' && !password)}>
               {isLoading ? 'Signing in…' : loginMethod === 'magic_link' ? 'Send magic link' : 'Sign in'}
             </Button>
 
-            <div className="text-center pt-2 space-y-3">
+            <div className="pt-1 text-center">
               <Button
                 type="button"
-                variant="link"
-                className="text-sm text-muted-foreground hover:text-foreground p-0 h-auto"
+                variant="link" className="text-muted-foreground hover:text-foreground"
                 onClick={() => {
                   setLoginMethod(prev => prev === 'magic_link' ? 'password' : 'magic_link');
                   setError(null);
@@ -140,9 +137,9 @@ export default function LoginPage() {
               >
                 {loginMethod === 'magic_link' ? 'Sign in with password instead' : 'Sign in with magic link instead'}
               </Button>
-              <div className="text-sm text-muted-foreground mt-4">
+              <div className="text-sm text-muted-foreground">
                 Don&apos;t have an account?{' '}
-                <Link href="/signup" className="font-medium text-[#047857] hover:underline">
+                <Link href="/signup" className="inline-flex min-h-11 items-center font-medium text-primary hover:underline">
                   Sign up
                 </Link>
               </div>

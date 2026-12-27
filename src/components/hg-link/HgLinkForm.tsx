@@ -17,7 +17,7 @@ interface HgLinkFormProps {
 }
 
 const inputClass =
-  'mt-1.5 block min-h-11 w-full min-w-0 rounded-md border border-[#8b7d72] bg-[#fdf6ef] px-3 py-2.5 text-base text-[#3a3a3a] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#344f66] aria-[invalid=true]:border-[#b42318]';
+  'mt-1.5 block min-h-12 w-full min-w-0 rounded-xl border border-[#8b7d72] bg-[#fdf6ef] px-3 py-2.5 text-base text-[#3a3a3a] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#344f66] aria-[invalid=true]:border-[#b42318]';
 const choiceClass = 'flex min-h-11 cursor-pointer items-center gap-3 py-1 font-normal';
 const boxClass = 'size-5 shrink-0 accent-[#344f66]';
 
@@ -81,16 +81,16 @@ export function HgLinkForm({ definition, options, submitPath, preview = false }:
   }
 
   return (
-    <form noValidate onSubmit={onSubmit} className="grid gap-5 rounded-[1.15rem] border border-[#e0d4c9] bg-[#fffaf5] p-4 sm:p-8">
+    <form noValidate onSubmit={onSubmit} className="grid gap-5 rounded-3xl border border-[#e0d4c9] bg-[#fffaf5] p-4 sm:p-8">
       {fields.map((field) => (
         <FieldControl key={field.id} field={field} options={options} value={values[field.id]} error={errors[field.id]} onChange={(v) => set(field.id, v)} />
       ))}
       {definition.privacyNote && <p className="text-sm text-[#625a53]">{definition.privacyNote}</p>}
-      {formError && <p role="alert" className="rounded-md bg-[#fde8e6] p-3 text-[#7a271a]">{formError}</p>}
+      {formError && <p role="alert" className="rounded-xl bg-[#fde8e6] p-3 text-[#7a271a]">{formError}</p>}
       <button
         type="submit"
         disabled={submitting}
-        className="min-h-11 rounded-full border border-[#344f66] bg-[#344f66] px-5 py-2.5 font-semibold text-[#fdf6ef] hover:bg-[#243a4d] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#344f66] disabled:opacity-60 max-sm:w-full sm:justify-self-start"
+        className="hg-press min-h-12 rounded-full border border-[#344f66] bg-[#344f66] px-5 py-2.5 font-semibold text-[#fdf6ef] hover:bg-[#243a4d] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#344f66] disabled:opacity-60 max-sm:w-full sm:justify-self-start"
       >
         {submitting ? 'Sending…' : definition.submitLabel}
       </button>
@@ -132,7 +132,7 @@ function FieldControl({ field, options, value, error, onChange }: {
   if (field.type === 'radio' || field.type === 'checkbox') {
     const selected = Array.isArray(value) ? value : [];
     return (
-      <fieldset aria-describedby={describedBy} className="min-w-0 rounded-md border border-[#8b7d72] px-3 py-2">
+      <fieldset aria-describedby={describedBy} className="min-w-0 rounded-xl border border-[#8b7d72] px-3 py-2">
         <legend className="px-1 font-semibold">{field.label}{requiredMark}</legend>
         {choices.map((choice, index) => (
           <label key={choice.value} className={choiceClass}>

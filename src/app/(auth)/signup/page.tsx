@@ -17,20 +17,20 @@ export default async function SignupPage({ searchParams }: SignupPageProps) {
 
   if (invitationToken && !invitation) {
     return (
-      <Card className="w-full max-w-md rounded-3xl border-slate-200/80 bg-white shadow-[0_24px_70px_-38px_rgba(15,23,42,0.45)]">
-        <CardHeader className="space-y-2 px-7 pt-8 text-center sm:px-9">
+      <Card className="hg-rise w-full max-w-md rounded-3xl bg-white">
+        <CardHeader className="space-y-2 px-5 pt-6 sm:px-9 sm:pt-8 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-red-100">
-            <AlertCircle className="h-6 w-6 text-red-600" />
+            <AlertCircle className="h-6 w-6 text-destructive" />
           </div>
-          <CardTitle className="text-2xl font-normal tracking-[-0.02em]">
+          <CardTitle className="text-2xl font-semibold">
             Invalid Invitation
           </CardTitle>
           <CardDescription className="text-base">
             This invitation link is invalid or has expired.
           </CardDescription>
         </CardHeader>
-        <CardContent className="px-7 pb-8 text-center sm:px-9">
-          <p className="text-sm text-slate-500">
+        <CardContent className="px-5 pb-6 sm:px-9 sm:pb-8 text-center">
+          <p className="text-sm text-muted-foreground">
             Please ask your system administrator or the person who invited you to send a new invitation link.
           </p>
         </CardContent>

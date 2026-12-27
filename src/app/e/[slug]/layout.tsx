@@ -1,13 +1,14 @@
-import { ReactNode } from 'react';
+// <!-- AGENT: FRONTEND -->
+import type { ReactNode } from 'react';
+import { PublicHeader } from '@/components/landing/PublicHeader';
 
 export default function PublicEventLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col">
-      <main className="flex-1">
-        {children}
-      </main>
-      <footer className="py-6 text-center text-sm text-muted-foreground border-t border-border mt-auto">
-        Powered by <span className="font-semibold text-primary">HarvestGen People</span>
+    <div className="flex min-h-dvh flex-col">
+      <PublicHeader />
+      <main className="flex-1">{children}</main>
+      <footer className="px-4 py-8 text-center text-sm text-muted-foreground">
+        Harvest Generation Church · Powered by <span className="font-medium text-primary">HarvestGen People</span>
       </footer>
     </div>
   );

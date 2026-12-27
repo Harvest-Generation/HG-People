@@ -84,7 +84,6 @@ export function TeamManagerDialogs({
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="teammate@example.com"
-                  autoFocus
                   required
                 />
               </div>
