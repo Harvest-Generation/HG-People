@@ -153,13 +153,18 @@ export function usePersonForm(
       const personId = responseData.id;
       const personDisplayId = responseData.display_id || responseData.id;
 
-      if (photoFile) {
-        await uploadPhoto(personId);
-      } else if (photoRemoved && isEdit) {
-        await removePhoto(personId);
+      // The person is saved now. A photo failure must not keep this form open, or
+      // pressing Save again creates the person a second time.
+      try {
+        if (photoFile) {
+          await uploadPhoto(personId);
+        } else if (photoRemoved && isEdit) {
+          await removePhoto(personId);
+        }
+        toast.success(isEdit ? 'Person updated successfully' : 'Person created successfully');
+      } catch (photoError: unknown) {
+        toast.warning(`Saved, but the photo didn't update: ${photoError instanceof Error ? photoError.message : 'please try again'}`);
       }
-
-      toast.success(isEdit ? 'Person updated successfully' : 'Person created successfully');
       router.push(`/people/${personDisplayId}`);
       router.refresh();
     } catch (error: unknown) {

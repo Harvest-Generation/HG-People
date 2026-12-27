@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { approveRegistration } from '@/lib/events/approve-registration';
 import { recordAuditLog } from '@/lib/audit-log';
 import {
@@ -6,26 +7,34 @@ import {
   requireTenantContext,
 } from '@/lib/tenant-context';
 
+const MAX_IDS = 50;
+const CONCURRENCY = 5;
+const bulkApproveSchema = z.object({ ids: z.array(z.string().min(1)).min(1).max(MAX_IDS) });
+
 export async function POST(request: Request) {
   try {
     const { churchId, user } = await requireTenantContext({
       requireManager: true,
     });
 
-    const body = await request.json();
-    const ids: string[] = body.ids || [];
-    
-    if (!Array.isArray(ids) || ids.length === 0) {
-      return NextResponse.json({ error: 'No IDs provided' }, { status: 400 });
+    // Each approval is several queries plus an email; a cap keeps one request well inside the
+    // function timeout. The client sends larger selections in batches of this size.
+    const parsed = bulkApproveSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) {
+      return NextResponse.json({ error: `Send between 1 and ${MAX_IDS} registration ids` }, { status: 400 });
     }
+    const ids = parsed.data.ids;
 
     let approved = 0;
     let failed = 0;
-
-    for (const id of ids) {
-      const result = await approveRegistration(id, churchId, user.email || null);
-      if (result.success) approved++;
-      else failed++;
+    for (let i = 0; i < ids.length; i += CONCURRENCY) {
+      const results = await Promise.allSettled(
+        ids.slice(i, i + CONCURRENCY).map((id) => approveRegistration(id, churchId, user.email || null))
+      );
+      for (const result of results) {
+        if (result.status === 'fulfilled' && result.value.success) approved++;
+        else failed++;
+      }
     }
 
     await recordAuditLog({

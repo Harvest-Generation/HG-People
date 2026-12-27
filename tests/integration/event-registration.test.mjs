@@ -292,14 +292,26 @@ test('Input Validation & Format constraints', async () => {
   assert.equal(res.response.status, 400);
 });
 
-test('Public event registration is rate limited per event and IP', async () => {
+test('Public event registration is rate limited per event and email, not just per shared IP', async () => {
   const event = await insertEvent({ price: 0 });
 
-  for (let i = 0; i < 5; i++) {
+  // More than the old 5-per-IP limit: a congregation on one Wi-Fi network can all sign up.
+  for (let i = 0; i < 12; i++) {
+    const res = await register(event.id, {
+      first_name: 'Shared',
+      last_name: `Wifi ${i}`,
+      email: `shared-wifi-${i}-${suffix}@test.com`,
+      phone: '123',
+      additional_guest_count: 0,
+    });
+    assert.equal(res.response.status, 200);
+  }
+
+  for (let i = 0; i < 10; i++) {
     const res = await register(event.id, {
       first_name: 'Rate',
       last_name: `Limit ${i}`,
-      email: `rate-limit-${i}-${suffix}@test.com`,
+      email: `rate-limit-${suffix}@test.com`,
       phone: '123',
       additional_guest_count: 0,
     });
@@ -309,10 +321,11 @@ test('Public event registration is rate limited per event and IP', async () => {
   const limited = await register(event.id, {
     first_name: 'Rate',
     last_name: 'Limited',
-    email: `rate-limit-blocked-${suffix}@test.com`,
+    email: `rate-limit-${suffix}@test.com`,
     phone: '123',
     additional_guest_count: 0,
   });
+
 
   assert.equal(limited.response.status, 429);
   assert.equal(
@@ -327,7 +340,7 @@ test('Public event registration is rate limited per event and IP', async () => {
     .select('id', { count: 'exact', head: true })
     .eq('event_id', event.id);
   if (error) throw error;
-  assert.equal(count, 5);
+  assert.equal(count, 22);
 });
 
 test('Family members can register for the same event with the same email', async () => {
