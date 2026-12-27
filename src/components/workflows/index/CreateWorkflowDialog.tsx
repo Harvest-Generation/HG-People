@@ -29,7 +29,7 @@ export function CreateWorkflowDialog({
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold tracking-tight">
+          <DialogTitle>
             Create a workflow
           </DialogTitle>
         </DialogHeader>
@@ -45,7 +45,6 @@ export function CreateWorkflowDialog({
                 setFormData({ ...formData, name: event.target.value })
               }
               placeholder="e.g. New Visitor Journey"
-              className="h-11 rounded-xl"
               autoFocus
             />
           </div>
@@ -59,25 +58,22 @@ export function CreateWorkflowDialog({
               onChange={(event) =>
                 setFormData({ ...formData, description: event.target.value })
               }
-              placeholder="What outcome should this workflow help your team achieve?"
-              className="min-h-28 rounded-xl"
+              placeholder="What outcome should this workflow help your team achieve?" className="min-h-28"
             />
           </div>
         </div>
-        <DialogFooter className="mt-2">
+        <DialogFooter>
           <Button
             variant="ghost"
             onClick={() => setIsOpen(false)}
-            className="h-11 rounded-xl px-5 font-bold"
           >
             Cancel
           </Button>
           <Button
             onClick={onSave}
             disabled={!formData.name.trim() || isSaving}
-            className="h-11 rounded-xl px-6 font-semibold"
           >
-            {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
             Create workflow
           </Button>
         </DialogFooter>

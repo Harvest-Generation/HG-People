@@ -63,9 +63,9 @@ export function InvitationResultDialog({
 
   return (
     <Dialog open={!!invitation} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-h-[calc(100dvh-2rem)] grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden rounded-3xl sm:max-w-lg">
+      <DialogContent className="grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold">Invitation ready</DialogTitle>
+          <DialogTitle>Invitation ready</DialogTitle>
         </DialogHeader>
         <div className="min-w-0 space-y-5 overflow-x-hidden overflow-y-auto py-3">
           <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-100 text-emerald-700">
@@ -73,24 +73,23 @@ export function InvitationResultDialog({
           </div>
           <p className="text-center text-sm leading-6 text-slate-600">
             This single-use invitation is bound to{' '}
-            <strong className="text-slate-900">{invitation?.email}</strong>.
+            <strong className="text-foreground">{invitation?.email}</strong>.
           </p>
-          <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-2">
-            <Link2 className="ml-2 h-4 w-4 shrink-0 text-slate-400" />
-            <code className="min-w-0 flex-1 truncate text-xs text-slate-500">
+          <div className="flex min-w-0 items-center gap-2 rounded-2xl border border-border bg-slate-50 p-2">
+            <Link2 className="ml-2 h-4 w-4 shrink-0 text-muted-foreground" />
+            <code className="min-w-0 flex-1 truncate text-xs text-muted-foreground">
               {invitation?.inviteUrl}
             </code>
             <Button
               onClick={copyInvitation}
               size="sm"
-              className="rounded-xl bg-emerald-700 font-bold hover:bg-emerald-800"
             >
-              <Copy className="mr-2 h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" />
               Copy
             </Button>
           </div>
-          <div className="rounded-2xl border border-slate-200 p-4 text-center">
-            <div className="mb-3 flex items-center justify-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-border p-4 text-center">
+            <div className="mb-3 flex items-center justify-center gap-2 text-xs font-semibold text-muted-foreground">
               <QrCode className="h-4 w-4" />
               Scan to accept
             </div>
@@ -119,7 +118,7 @@ export function InvitationResultDialog({
           </div>
         </div>
         <DialogFooter>
-          <Button onClick={onClose} className="rounded-xl">
+          <Button onClick={onClose}>
             Done
           </Button>
         </DialogFooter>

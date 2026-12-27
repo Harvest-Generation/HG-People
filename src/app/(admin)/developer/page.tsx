@@ -15,7 +15,7 @@ import {
   Webhook,
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
-import { Topbar } from '@/components/layout/Topbar';
+import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { requireTenantContext } from '@/lib/tenant-context';
 import { createServiceClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
@@ -208,31 +208,12 @@ export default async function DeveloperPage() {
   ];
 
   return (
-    <>
-      <Topbar title="Developer API" />
-      <div className="mx-auto max-w-6xl space-y-10 p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-          <div>
-            <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-700">
-              Integration reference
-            </div>
-            <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-slate-950 sm:text-4xl">
-              Developer API
-            </h1>
-            <p className="mt-2 max-w-2xl text-slate-500">
-              Connect trusted systems to {churchName} with tenant-scoped credentials.
-            </p>
-          </div>
-          <Link
-            href="/developer/operations"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-bold text-white transition-colors hover:bg-emerald-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-          >
-            <Activity className="h-4 w-4" />
-            Operational health
-          </Link>
-        </header>
+    <WorkspacePage>
+      <PageHeader title="Developer API" description={`Connect trusted systems to ${churchName} with their own keys.`}
+        actions={<Link href="/developer/operations" className="workspace-button"><Activity size={16} aria-hidden="true" /> Operational health</Link>} />
+      <div className="space-y-8">
 
-        <section className="grid gap-4 md:grid-cols-3">
+        <section className="workspace-panel grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
           {[
             {
               icon: LockKeyhole,
@@ -250,12 +231,9 @@ export default async function DeveloperPage() {
               body: 'Write endpoints accept JSON and return JSON response envelopes.',
             },
           ].map(({ icon: Icon, title, body }) => (
-            <div key={title} className="rounded-2xl border border-slate-200 bg-white p-5">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-100 text-emerald-700">
-                <Icon className="h-5 w-5" />
-              </div>
-              <h2 className="mt-4 font-bold text-slate-950">{title}</h2>
-              <p className="mt-2 text-sm leading-6 text-slate-500">{body}</p>
+            <div key={title} className="p-5">
+              <h2 className="flex items-center gap-2 font-semibold"><Icon className="h-4 w-4 text-primary" aria-hidden="true" /> {title}</h2>
+              <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{body}</p>
             </div>
           ))}
         </section>
@@ -264,54 +242,38 @@ export default async function DeveloperPage() {
           <div>
             <div className="flex items-center gap-2">
               <Activity className="h-4 w-4 text-emerald-700" />
-              <h2 className="font-bold text-slate-950">Integration health</h2>
+              <h2 className="font-semibold text-foreground">Integration health</h2>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Operational status for API keys and outbound webhooks.
             </p>
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <dl className="workspace-panel workspace-metrics mb-0!">
             {healthCards.map((card) => (
-              <div
-                key={card.label}
-                className="rounded-2xl border border-slate-200 bg-white p-5"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-semibold text-slate-500">
-                      {card.label}
-                    </p>
-                    <p className="mt-3 text-2xl font-bold tracking-tight text-slate-950">
-                      {card.value.toLocaleString()}
-                    </p>
-                  </div>
-                  <div className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${card.tone}`}>
-                    <card.icon className="h-[18px] w-[18px]" />
-                  </div>
-                </div>
-                <p className="mt-4 truncate text-xs font-medium text-slate-400">
-                  {card.detail}
-                </p>
+              <div key={card.label}>
+                <dt>{card.label}</dt>
+                <dd className="text-2xl!">{card.value.toLocaleString()}</dd>
+                <dd className="mt-1! font-sans! text-[.8125rem]! tracking-normal! text-muted-foreground">{card.detail}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
 
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
-          <div className="flex items-start justify-between gap-4 border-b border-slate-100 px-5 py-5 sm:px-6">
+        <section className="workspace-panel overflow-hidden">
+          <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-5 sm:px-6">
             <div>
               <div className="flex items-center gap-2">
                 <AlertTriangle className="h-4 w-4 text-amber-600" />
-                <h2 className="font-bold text-slate-950">Recent webhook failures</h2>
+                <h2 className="font-semibold text-foreground">Recent webhook failures</h2>
               </div>
-              <p className="mt-1 text-xs text-slate-500">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Latest failed deliveries across active and paused webhooks.
               </p>
             </div>
             <Link
               href="/settings/webhooks"
-              className="shrink-0 text-xs font-bold text-emerald-700 hover:text-emerald-800"
+              className="workspace-link shrink-0"
             >
               Open webhooks
             </Link>
@@ -319,11 +281,11 @@ export default async function DeveloperPage() {
 
           {!recentFailures.length ? (
             <div className="px-6 py-12 text-center">
-              <CheckCircle2 className="mx-auto h-8 w-8 text-slate-300" />
+              <CheckCircle2 className="mx-auto h-8 w-8 text-muted-foreground" />
               <p className="mt-3 text-sm font-semibold text-slate-700">
                 No recent webhook failures
               </p>
-              <p className="mt-1 text-xs text-slate-400">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Failed outbound deliveries will appear here for quick review.
               </p>
             </div>
@@ -333,20 +295,20 @@ export default async function DeveloperPage() {
                 <div key={failure.id} className="px-5 py-4 sm:px-6">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
-                      <p className="truncate text-sm font-bold text-slate-950">
+                      <p className="truncate text-sm font-semibold text-foreground">
                         {Array.isArray(failure.webhooks)
                           ? failure.webhooks[0]?.name
                           : failure.webhooks.name}
                       </p>
-                      <p className="mt-0.5 text-xs text-slate-500">
+                      <p className="mt-0.5 text-xs text-muted-foreground">
                         {failure.event_type}
                       </p>
                     </div>
-                    <span className="shrink-0 rounded-full bg-red-100 px-2.5 py-1 text-[11px] font-bold text-red-700">
+                    <span className="shrink-0 rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-700">
                       {failure.response_status || 'Failed'}
                     </span>
                   </div>
-                  <div className="mt-3 flex flex-col gap-2 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="mt-3 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
                     <span className="truncate">
                       {failure.error_message || 'Delivery failed before a response was recorded'}
                     </span>
@@ -363,13 +325,13 @@ export default async function DeveloperPage() {
           )}
         </section>
 
-        <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
-          <div className="border-b border-slate-100 px-5 py-5 sm:px-6">
+        <section className="workspace-panel overflow-hidden">
+          <div className="border-b border-border px-5 py-5 sm:px-6">
             <div className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-emerald-700" />
-              <h2 className="font-bold text-slate-950">Available endpoints</h2>
+              <h2 className="font-semibold text-foreground">Available endpoints</h2>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-muted-foreground">
               Grant only the scopes an integration needs.
             </p>
           </div>
@@ -392,11 +354,11 @@ export default async function DeveloperPage() {
                   <code className="break-all text-sm font-semibold text-slate-800">
                     {endpoint.path}
                   </code>
-                  <p className="mt-1 text-xs leading-5 text-slate-500">
+                  <p className="mt-1 text-xs leading-5 text-muted-foreground">
                     {endpoint.description}
                   </p>
                 </div>
-                <code className="w-fit rounded-md bg-slate-100 px-2 py-1 text-[11px] text-slate-600">
+                <code className="w-fit rounded-md bg-slate-100 px-2 py-1 text-xs text-slate-600">
                   {endpoint.scope}
                 </code>
               </div>
@@ -408,7 +370,7 @@ export default async function DeveloperPage() {
           <div className="min-w-0">
             <div className="mb-3 flex items-center gap-2">
               <Send className="h-4 w-4 text-emerald-700" />
-              <h2 className="font-bold text-slate-950">Lookup request</h2>
+              <h2 className="font-semibold text-foreground">Lookup request</h2>
             </div>
             <pre className="overflow-x-auto rounded-2xl bg-slate-950 p-5 text-xs leading-6 text-slate-200">
               <code>{lookupExample}</code>
@@ -417,7 +379,7 @@ export default async function DeveloperPage() {
           <div className="min-w-0">
             <div className="mb-3 flex items-center gap-2">
               <Braces className="h-4 w-4 text-emerald-700" />
-              <h2 className="font-bold text-slate-950">Success response</h2>
+              <h2 className="font-semibold text-foreground">Success response</h2>
             </div>
             <pre className="overflow-x-auto rounded-2xl bg-slate-950 p-5 text-xs leading-6 text-slate-200">
               <code>{responseExample}</code>
@@ -425,8 +387,8 @@ export default async function DeveloperPage() {
           </div>
         </section>
 
-        <section className="rounded-3xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6">
-          <h2 className="font-bold text-emerald-950">Identity conflict handling</h2>
+        <section className="rounded-2xl bg-emerald-50 p-5 sm:p-6">
+          <h2 className="font-semibold text-emerald-950">Identity conflict handling</h2>
           <p className="mt-2 max-w-3xl text-sm leading-6 text-emerald-800">
             Lookup returns HTTP 409 with code <code className="rounded bg-white/70 px-1.5 py-0.5">identity_conflict</code> when
             a phone matches multiple people or when email and phone identify different people.
@@ -434,13 +396,13 @@ export default async function DeveloperPage() {
           </p>
           <Link
             href="/settings/webhooks"
-            className="mt-4 inline-flex items-center gap-2 text-sm font-bold text-emerald-800 hover:text-emerald-950"
+            className="workspace-link mt-2 -ml-2.5"
           >
             Configure outbound webhooks
             <ArrowRight className="h-4 w-4" />
           </Link>
         </section>
       </div>
-    </>
+    </WorkspacePage>
   );
 }

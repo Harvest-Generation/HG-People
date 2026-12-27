@@ -59,7 +59,7 @@ export function RegistrationDialogs({
         open={!!rejectDialogId}
         onOpenChange={(open) => !open && setRejectDialogId(null)}
       >
-        <DialogContent className="rounded-3xl sm:max-w-md">
+        <DialogContent className="sm:max-w-md">
           <DialogHeader>
             <DialogTitle>Reject registration</DialogTitle>
             <DialogDescription>
@@ -74,15 +74,13 @@ export function RegistrationDialogs({
             <Textarea
               value={rejectReason}
               onChange={(event) => setRejectReason(event.target.value)}
-              placeholder="e.g. Payment amount could not be verified"
-              className="min-h-28 rounded-xl"
+              placeholder="e.g. Payment amount could not be verified" className="min-h-28"
             />
           </div>
           <DialogFooter>
             <Button
               variant="ghost"
               onClick={() => setRejectDialogId(null)}
-              className="rounded-xl"
             >
               Cancel
             </Button>
@@ -90,10 +88,9 @@ export function RegistrationDialogs({
               variant="destructive"
               onClick={handleReject}
               disabled={loadingIds.has(rejectDialogId || '')}
-              className="rounded-xl"
             >
               {loadingIds.has(rejectDialogId || '') && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               )}
               Reject registration
             </Button>

@@ -1,6 +1,6 @@
 // <!-- AGENT: FRONTEND -->
 import { createServiceClient } from '@/lib/supabase/server';
-import { Topbar } from '@/components/layout/Topbar';
+import { WorkspacePage } from '@/components/workspace/Workspace';
 import { TagsManager } from '@/components/settings/TagsManager';
 import { requireTenantContext } from '@/lib/tenant-context';
 
@@ -31,12 +31,9 @@ export default async function TagsSettingsPage() {
   }));
 
   return (
-    <>
-      <Topbar title="Tags" />
-      <div className="mx-auto max-w-5xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <TagsManager initialTags={tagsWithCount} workflows={workflows || []} />
-      </div>
-    </>
+    <WorkspacePage>
+      <TagsManager initialTags={tagsWithCount} workflows={workflows || []} />
+    </WorkspacePage>
   );
 }
 // <!-- AGENT: FRONTEND -->

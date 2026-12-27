@@ -1,6 +1,6 @@
 // <!-- AGENT: FRONTEND -->
 import { redirect } from 'next/navigation';
-import { Topbar } from '@/components/layout/Topbar';
+import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { createServiceClient } from '@/lib/supabase/server';
 import { TenantContextError, requireTenantContext } from '@/lib/tenant-context';
 import { loadAdminState } from '@/lib/hg-link/content';
@@ -30,20 +30,18 @@ export default async function HgLinkSettingsPage() {
   const stateKey = `${state.history[0]?.id ?? 'none'}:${state.draftContent ? 'draft' : 'live'}`;
 
   return (
-    <>
-      <Topbar title="HG Link" />
-      <div className="mx-auto max-w-7xl p-5 sm:p-8">
-        <HgLinkTabs active="page" showEditorTabs />
-        <HgLinkEditor
-          key={stateKey}
-          initialContent={state.draftContent ?? state.publishedContent}
-          publishedContent={state.publishedContent}
-          hasServerDraft={state.draftContent !== null}
-          history={state.history}
-          forms={(forms ?? []) as { slug: string; title: string }[]}
-          publicUrl={`${base}/link/${context.churchSlug}`}
-        />
-      </div>
-    </>
+    <WorkspacePage>
+      <PageHeader title="HG Link" description="Your church’s public page of links and connect forms." />
+      <HgLinkTabs active="page" showEditorTabs />
+      <HgLinkEditor
+        key={stateKey}
+        initialContent={state.draftContent ?? state.publishedContent}
+        publishedContent={state.publishedContent}
+        hasServerDraft={state.draftContent !== null}
+        history={state.history}
+        forms={(forms ?? []) as { slug: string; title: string }[]}
+        publicUrl={`${base}/link/${context.churchSlug}`}
+      />
+    </WorkspacePage>
   );
 }

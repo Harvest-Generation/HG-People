@@ -17,7 +17,7 @@ export function ProfilePreview({ person, canManage, closeHref }: {
       <PreviewDialog closeHref={closeHref} triggerId={`preview-${id}`}>
         <div className="p-5 sm:p-6">
           <PersonAvatar person={person} large />
-          <h2 id="person-preview-title" className="mt-4 text-2xl font-semibold tracking-tight [overflow-wrap:anywhere]">{person.first_name} {person.last_name}</h2>
+          <h2 id="person-preview-title" className="mt-4 text-2xl font-semibold [overflow-wrap:anywhere]">{person.first_name} {person.last_name}</h2>
           <div className="mt-2"><PersonStatus status={person.status} /></div>
           <div className="workspace-actions my-5">
             <Link href={path} prefetch={false} className="workspace-button" data-primary>View full profile</Link>

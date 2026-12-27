@@ -1,5 +1,5 @@
 // <!-- AGENT: FRONTEND -->
-import { Topbar } from '@/components/layout/Topbar'
+import { WorkspacePage } from '@/components/workspace/Workspace';
 import { createServiceClient } from '@/lib/supabase/server'
 import { WebhooksClient } from './WebhooksClient'
 import { requireTenantContext } from '@/lib/tenant-context'
@@ -19,11 +19,8 @@ export default async function WebhooksSettingsPage() {
     .order('created_at', { ascending: false })
 
   return (
-    <>
-      <Topbar title="Webhooks" />
-      <div className="mx-auto max-w-6xl p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-        <WebhooksClient initialWebhooks={webhooks || []} />
-      </div>
-    </>
+    <WorkspacePage>
+      <WebhooksClient initialWebhooks={webhooks || []} />
+    </WorkspacePage>
   )
 }

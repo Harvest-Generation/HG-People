@@ -1,6 +1,5 @@
 // <!-- AGENT: FRONTEND -->
 import Link from 'next/link';
-import { cn } from '@/lib/utils';
 
 const TABS = [
   { key: 'page', label: 'Page', href: '/settings/hg-link' },
@@ -17,16 +16,12 @@ interface HgLinkTabsProps {
 export function HgLinkTabs({ active, showEditorTabs }: HgLinkTabsProps) {
   const tabs = showEditorTabs ? TABS : TABS.filter((t) => t.key === 'submissions');
   return (
-    <nav aria-label="HG Link" className="mb-5 flex gap-2">
+    <nav aria-label="HG Link" className="workspace-tabs">
       {tabs.map((tab) => (
         <Link
           key={tab.key}
           href={tab.href}
           aria-current={tab.key === active ? 'page' : undefined}
-          className={cn(
-            'inline-flex min-h-11 items-center rounded-full border px-4 text-sm font-semibold',
-            tab.key === active ? 'border-primary bg-primary text-primary-foreground' : 'bg-card text-muted-foreground hover:text-primary'
-          )}
         >
           {tab.label}
         </Link>

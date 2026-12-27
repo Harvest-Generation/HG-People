@@ -1,6 +1,7 @@
 'use client'
 
 // <!-- AGENT: FRONTEND -->
+import { PageHeader } from '@/components/workspace/Workspace';
 import { useState } from 'react'
 import { WebhookDelivery } from '@/lib/types'
 import { Button } from '@/components/ui/button'
@@ -168,80 +169,66 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
   }
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-700">
-            Event delivery
-          </div>
-          <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-slate-950">
-            Webhooks
-          </h1>
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Notify trusted systems when people and integration activity change.
-          </p>
-        </div>
-        <Button onClick={() => setIsCreateOpen(true)} className="h-11 rounded-xl bg-emerald-700 px-5 font-bold hover:bg-emerald-800">
-          <Plus className="w-4 h-4 mr-2" /> Add webhook
-        </Button>
-      </header>
+    <div>
+      <PageHeader title="Webhooks" description="Tell other systems when people or activity change."
+        actions={<Button onClick={() => setIsCreateOpen(true)}><Plus className="h-4 w-4" /> Add webhook</Button>} />
 
-      <div className="flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">
+      <div className="mb-5 flex gap-3 rounded-2xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-900">
         <WebhookIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
         Each delivery is signed server-side. Signing secrets are never displayed or
         returned by the administration API.
       </div>
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="workspace-panel overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full min-w-[960px] text-left text-sm">
+        <table className="workspace-table">
           <caption className="sr-only">Configured webhooks and recent delivery status</caption>
-          <thead className="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
+          <thead>
             <tr>
-              <th className="px-6 py-4">Name</th>
-              <th className="px-6 py-4">URL</th>
-              <th className="px-6 py-4">Events</th>
-              <th className="px-6 py-4">Status</th>
-              <th className="px-6 py-4">Last delivery</th>
-              <th className="px-6 py-4 text-right">Actions</th>
+              <th>Name</th>
+              <th>URL</th>
+              <th>Events</th>
+              <th>Status</th>
+              <th>Last delivery</th>
+              <th className="text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody>
             {webhooks.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
+                <td colSpan={6} className="px-6 py-12 text-center text-muted-foreground">
                   No webhooks configured. Add one when an external system is ready to receive events.
                 </td>
               </tr>
             ) : (
               webhooks.map((webhook) => (
-                <tr key={webhook.id} className="hover:bg-slate-50">
-                  <td className="px-6 py-4 font-medium text-slate-900">{webhook.name}</td>
-                  <td className="px-6 py-4">
-                    <span className="font-mono text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded">
+                <tr key={webhook.id}>
+                  <td data-title className="font-medium text-foreground">{webhook.name}</td>
+                  <td data-label="URL">
+                    <span className="font-mono text-xs text-muted-foreground bg-slate-100 px-2 py-1 rounded">
                       {webhook.url.length > 40 ? webhook.url.substring(0, 40) + '...' : webhook.url}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Events">
                     <div className="flex flex-wrap gap-1">
                       {webhook.events.map(ev => (
                         <Badge key={ev} variant="outline" className="text-xs">{ev}</Badge>
                       ))}
                     </div>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Status">
                     <button
                       onClick={() => handleToggle(webhook.id, webhook.is_active)}
                       aria-label={`${webhook.is_active ? 'Pause' : 'Activate'} ${webhook.name}`}
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${webhook.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}
+                      className={`relative rounded-full px-2.5 py-1 text-xs font-medium after:absolute after:-inset-2.5 ${webhook.is_active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-600'}`}
                     >
                       {webhook.is_active ? 'Active' : 'Paused'}
                     </button>
                   </td>
-                  <td className="px-6 py-4">
+                  <td data-label="Last delivery">
                     {(() => {
                       const deliveries = webhook.deliveries || []
-                      if (deliveries.length === 0) return <span className="text-slate-400 text-xs">Never</span>
+                      if (deliveries.length === 0) return <span className="text-muted-foreground text-xs">Never</span>
                       // Sort by most recent
                       const last = [...deliveries].sort((a, b) => {
                         const aDate = a.delivered_at || a.failed_at || '0'
@@ -253,7 +240,7 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
                       const success = !!last.delivered_at
                       return (
                         <div className="flex items-center gap-2">
-                          {success ? <Check className="w-4 h-4 text-emerald-500" /> : <X className="w-4 h-4 text-red-500" />}
+                          {success ? <Check className="w-4 h-4 text-emerald-500" /> : <X className="w-4 h-4 text-destructive" />}
                           <span className="text-xs text-slate-600">
                             {new Date(date).toLocaleDateString()} {new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                           </span>
@@ -261,18 +248,18 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
                       )
                     })()}
                   </td>
-                  <td className="px-6 py-4 text-right space-x-2">
+                  <td className="whitespace-nowrap">
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="icon-sm"
                       aria-label={`View deliveries for ${webhook.name}`}
                       onClick={() => handleViewDeliveries(webhook)}
                     >
-                      <Activity className="w-4 h-4 text-slate-500 hover:text-teal-600" />
+                      <Activity className="w-4 h-4 text-muted-foreground hover:text-teal-600" />
                     </Button>
                     <Button
                       variant="ghost"
-                      size="sm"
+                      size="icon-sm"
                       aria-label={`Test ${webhook.name}`}
                       onClick={() => {
                         setSelectedWebhook(webhook)
@@ -280,10 +267,10 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
                         setTestResult(null)
                       }}
                     >
-                      <Play className="w-4 h-4 text-slate-500 hover:text-teal-600" />
+                      <Play className="w-4 h-4 text-muted-foreground hover:text-teal-600" />
                     </Button>
-                    <Button aria-label={`Delete ${webhook.name}`} variant="ghost" size="sm" onClick={() => handleDelete(webhook.id)}>
-                      <Trash2 className="w-4 h-4 text-slate-500 hover:text-red-600" />
+                    <Button aria-label={`Delete ${webhook.name}`} variant="ghost" size="icon-sm" onClick={() => handleDelete(webhook.id)}>
+                      <Trash2 className="w-4 h-4 text-muted-foreground hover:text-destructive" />
                     </Button>
                   </td>
                 </tr>
@@ -346,7 +333,7 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsCreateOpen(false)}>Cancel</Button>
-            <Button onClick={handleCreate} disabled={isSubmitting} className="bg-emerald-700 hover:bg-emerald-800">
+            <Button onClick={handleCreate} disabled={isSubmitting}>
               {isSubmitting ? 'Saving...' : 'Save webhook'}
             </Button>
           </DialogFooter>
@@ -363,7 +350,7 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
           </DialogHeader>
 
           <div className="py-4 space-y-4">
-            <div className="bg-slate-900 text-slate-300 p-4 rounded-lg font-mono text-xs overflow-x-auto">
+            <div className="bg-slate-900 text-muted-foreground p-4 rounded-lg font-mono text-xs overflow-x-auto">
               <pre>{JSON.stringify({
                 event: "webhook.test",
                 timestamp: new Date().toISOString(),
@@ -373,7 +360,7 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
 
             {testResult && (
               <div className={`p-4 rounded-lg flex items-center gap-3 ${testResult.success ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-red-50 text-red-800 border border-red-200'}`}>
-                {testResult.success ? <Check className="w-5 h-5 text-emerald-600" /> : <X className="w-5 h-5 text-red-600" />}
+                {testResult.success ? <Check className="w-5 h-5 text-emerald-600" /> : <X className="w-5 h-5 text-destructive" />}
                 <div>
                   <p className="font-medium text-sm">
                     {testResult.success ? 'Delivered successfully' : 'Delivery failed'}
@@ -388,7 +375,7 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
 
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsTestOpen(false)}>Close</Button>
-            <Button onClick={handleTest} disabled={isSubmitting} className="bg-emerald-700 hover:bg-emerald-800">
+            <Button onClick={handleTest} disabled={isSubmitting}>
               {isSubmitting ? 'Sending...' : 'Send test payload'}
             </Button>
           </DialogFooter>
@@ -405,14 +392,14 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
 
           <div className="py-4">
             {isLoadingDeliveries ? (
-              <p className="text-center text-slate-500">Loading deliveries...</p>
+              <p className="text-center text-muted-foreground">Loading deliveries...</p>
             ) : deliveries.length === 0 ? (
-              <p className="text-center text-slate-500 py-8 border rounded-lg bg-slate-50">No deliveries found.</p>
+              <p className="text-center text-muted-foreground py-8 border rounded-lg bg-slate-50">No deliveries found.</p>
             ) : (
               <div className="max-h-[500px] overflow-auto rounded-xl border">
                 <table className="w-full min-w-[640px] text-left text-sm">
                   <caption className="sr-only">Recent webhook deliveries</caption>
-                  <thead className="bg-slate-50 text-slate-500 border-b sticky top-0">
+                  <thead className="bg-slate-50 text-muted-foreground border-b sticky top-0">
                     <tr>
                       <th className="px-4 py-3">Timestamp</th>
                       <th className="px-4 py-3">Event</th>
@@ -439,7 +426,7 @@ export function WebhooksClient({ initialWebhooks }: { initialWebhooks: WebhookSu
                             </span>
                           )}
                         </td>
-                        <td className="px-4 py-3 text-xs text-slate-500 max-w-xs truncate" title={d.last_error || d.error_message || 'Success'}>
+                        <td className="px-4 py-3 text-xs text-muted-foreground max-w-xs truncate" title={d.last_error || d.error_message || 'Success'}>
                           {d.last_error || d.error_message || '-'}
                         </td>
                         <td className="px-4 py-3 text-right">

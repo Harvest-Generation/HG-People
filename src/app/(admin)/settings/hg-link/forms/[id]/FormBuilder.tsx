@@ -71,7 +71,7 @@ export function FormBuilder({ formId, initialSettings, initialDefinition, hasDra
 
   return (
     <div className="space-y-4">
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl border bg-card/95 p-3 backdrop-blur">
+      <div className="workspace-panel hg-chrome sticky top-2 z-10 flex flex-wrap items-center gap-2 p-3 max-md:top-17">
         <p className="mr-auto text-sm" role="status">
           {dirty ? 'You have unsaved changes.' : draftSaved ? 'Draft saved. Not live yet.' : 'Showing the live form.'}
           {problem && <span className="block text-destructive">{problem}</span>}
@@ -83,7 +83,7 @@ export function FormBuilder({ formId, initialSettings, initialDefinition, hasDra
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
         <div className="space-y-4">
-          <section aria-labelledby="form-settings-heading" className="space-y-4 rounded-xl border bg-card p-4">
+          <section aria-labelledby="form-settings-heading" className="space-y-4 workspace-panel p-4">
             <h2 id="form-settings-heading" className="text-base font-semibold">Form details</h2>
             <div className="space-y-1.5"><Label htmlFor="f-title">Title</Label><Input id="f-title" value={settings.title} maxLength={120} onChange={(e) => patch({ title: e.target.value })} /></div>
             <div className="space-y-1.5"><Label htmlFor="f-desc">Description (optional)</Label><Textarea id="f-desc" rows={2} value={settings.description} maxLength={400} onChange={(e) => patch({ description: e.target.value })} /></div>
@@ -92,7 +92,7 @@ export function FormBuilder({ formId, initialSettings, initialDefinition, hasDra
             <div className="space-y-1.5"><Label htmlFor="f-privacy">Privacy note</Label><Textarea id="f-privacy" rows={2} value={definition.privacyNote} maxLength={400} onChange={(e) => patchDef({ privacyNote: e.target.value })} /></div>
             <label className="flex items-center gap-2 text-sm"><Switch checked={settings.isActive} aria-label="Form is open for submissions" onCheckedChange={(isActive) => patch({ isActive })} /> Open for submissions</label>
           </section>
-          <section aria-labelledby="routing-heading" className="space-y-4 rounded-xl border bg-card p-4">
+          <section aria-labelledby="routing-heading" className="space-y-4 workspace-panel p-4">
             <h2 id="routing-heading" className="text-base font-semibold">After someone submits</h2>
             <div className="space-y-1.5">
               <Label htmlFor="f-tag">Add this tag</Label>

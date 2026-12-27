@@ -11,7 +11,7 @@ export function CreateStandardForms({ missing }: { missing: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   return (
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-card p-4">
+    <div className="mb-4 flex flex-wrap items-center justify-between gap-3 workspace-panel p-4">
       <p className="text-sm">{missing} standard HG Link form{missing === 1 ? '' : 's'} not set up yet (new to church, became a Christian, water baptism, serve).</p>
       <Button
         disabled={busy}

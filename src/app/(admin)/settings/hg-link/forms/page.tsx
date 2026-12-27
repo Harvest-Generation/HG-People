@@ -1,7 +1,7 @@
 // <!-- AGENT: FRONTEND -->
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { Topbar } from '@/components/layout/Topbar';
+import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { createServiceClient } from '@/lib/supabase/server';
 import { TenantContextError, requireTenantContext } from '@/lib/tenant-context';
 import { defaultFormSeeds } from '@/lib/hg-link/formSchema';
@@ -30,33 +30,31 @@ export default async function HgLinkFormsPage() {
   const missing = defaultFormSeeds().filter((s) => !existing.has(s.slug)).length;
 
   return (
-    <>
-      <Topbar title="HG Link forms" />
-      <div className="mx-auto max-w-4xl p-5 sm:p-8">
-        <HgLinkTabs active="forms" showEditorTabs />
-        {missing > 0 && <CreateStandardForms missing={missing} />}
-        {forms.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-6 text-sm text-muted-foreground">No forms yet.</p>
-        ) : (
-          <ul className="space-y-2">
-            {forms.map((form) => (
-              <li key={form.id as string}>
-                <Link href={`/settings/hg-link/forms/${form.id}`} className="flex min-h-14 items-center justify-between gap-3 rounded-xl border bg-card p-4 hover:border-primary">
-                  <span className="min-w-0">
-                    <span className="block truncate font-semibold">{form.title}</span>
-                    <span className="block text-sm text-muted-foreground">
-                      /{form.slug as string}
-                      {!form.definition && ' · uses the original fixed fields'}
-                      {form.draft_definition ? ' · unpublished draft' : ''}
-                    </span>
+    <WorkspacePage>
+      <PageHeader title="HG Link forms" />
+      <HgLinkTabs active="forms" showEditorTabs />
+      {missing > 0 && <CreateStandardForms missing={missing} />}
+      {forms.length === 0 ? (
+        <p className="workspace-panel workspace-empty">No forms yet.</p>
+      ) : (
+        <ul className="workspace-panel workspace-rows overflow-hidden [&>li:first-child]:border-t-0">
+          {forms.map((form) => (
+            <li key={form.id as string}>
+              <Link href={`/settings/hg-link/forms/${form.id}`} className="workspace-row justify-between hover:bg-slate-50 focus-visible:-outline-offset-2">
+                <span className="min-w-0">
+                  <span className="block truncate font-semibold">{form.title}</span>
+                  <span className="block text-sm text-muted-foreground">
+                    /{form.slug as string}
+                    {!form.definition && ' · uses the original fixed fields'}
+                    {form.draft_definition ? ' · unpublished draft' : ''}
                   </span>
-                  <span className="shrink-0 text-sm text-muted-foreground">{form.is_active ? 'Active' : 'Inactive'}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </>
+                </span>
+                <span className="directory-status shrink-0" data-status={form.is_active ? 'active' : 'inactive'}>{form.is_active ? 'Active' : 'Inactive'}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </WorkspacePage>
   );
 }

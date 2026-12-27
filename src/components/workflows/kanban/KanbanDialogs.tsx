@@ -72,9 +72,9 @@ export function KanbanDialogs({
     <>
       {canManageStructure && (
         <Dialog open={isAddStepOpen} onOpenChange={setIsAddStepOpen}>
-          <DialogContent className="rounded-3xl sm:max-w-md">
+          <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">Add workflow step</DialogTitle>
+            <DialogTitle>Add workflow step</DialogTitle>
           </DialogHeader>
           <div className="py-3">
             <label className="mb-2 block text-sm font-semibold text-slate-700">
@@ -84,7 +84,6 @@ export function KanbanDialogs({
               value={newStepName}
               onChange={(event) => setNewStepName(event.target.value)}
               placeholder="e.g. Welcome message sent"
-              className="h-11 rounded-xl"
               autoFocus
             />
             <label className="mb-2 mt-4 block text-sm font-semibold text-slate-700">
@@ -96,9 +95,8 @@ export function KanbanDialogs({
               value={newStepDays}
               onChange={(event) => setNewStepDays(event.target.value)}
               placeholder="e.g. 3"
-              className="h-11 rounded-xl"
             />
-            <p className="mt-1.5 text-xs text-slate-500">
+            <p className="mt-1.5 text-xs text-muted-foreground">
               When a person enters this step, they will automatically be assigned this due date.
             </p>
           </div>
@@ -106,14 +104,12 @@ export function KanbanDialogs({
             <Button
               variant="ghost"
               onClick={() => setIsAddStepOpen(false)}
-              className="rounded-xl"
             >
               Cancel
             </Button>
             <Button
               onClick={handleAddStep}
               disabled={!newStepName.trim()}
-              className="rounded-xl bg-emerald-700 font-bold hover:bg-emerald-800"
             >
               Add step
             </Button>
@@ -124,15 +120,15 @@ export function KanbanDialogs({
 
       {canManageCards && (
         <Dialog open={isAddCardOpen} onOpenChange={setIsAddCardOpen}>
-          <DialogContent className="rounded-3xl sm:max-w-lg">
+          <DialogContent className="sm:max-w-lg">
           <DialogHeader>
-            <DialogTitle className="text-xl font-bold">
+            <DialogTitle>
               Add person to workflow
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 py-2">
             <div className="relative">
-              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 placeholder="Search by name or email"
                 value={searchQuery}
@@ -140,33 +136,32 @@ export function KanbanDialogs({
                   setSearchQuery(event.target.value);
                   setSelectedPersonId(null);
                   performSearch(event.target.value);
-                }}
-                className="h-11 rounded-xl pl-10"
+                }} className="pl-10"
               />
             </div>
 
             {searchResults.length > 0 && !selectedPersonId && (
-              <div className="max-h-52 overflow-y-auto rounded-2xl border border-slate-200">
+              <div className="max-h-52 overflow-y-auto rounded-2xl border border-border">
                 {searchResults.map((person) => (
                   <button
                     type="button"
                     key={person.id}
-                    className="flex w-full items-center gap-3 border-b border-slate-100 p-3 text-left last:border-0 hover:bg-emerald-50"
+                    className="flex w-full items-center gap-3 border-b border-border p-3 text-left last:border-0 hover:bg-emerald-50"
                     onClick={() => {
                       setSelectedPersonId(person.id);
                       setSearchQuery(`${person.first_name} ${person.last_name}`);
                       setSearchResults([]);
                     }}
                   >
-                    <div className="grid h-9 w-9 place-items-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-700">
+                    <div className="grid h-9 w-9 place-items-center rounded-full bg-emerald-100 text-xs font-semibold text-emerald-700">
                       {person.first_name[0]}
                       {person.last_name[0]}
                     </div>
                     <div className="min-w-0">
-                      <div className="text-sm font-bold text-slate-900">
+                      <div className="text-sm font-semibold text-foreground">
                         {person.first_name} {person.last_name}
                       </div>
-                      <div className="truncate text-xs text-slate-500">
+                      <div className="truncate text-xs text-muted-foreground">
                         {person.email || 'No email address'}
                       </div>
                     </div>
@@ -178,7 +173,7 @@ export function KanbanDialogs({
             {selectedPersonId && (
               <div className="space-y-4 rounded-2xl border border-emerald-100 bg-emerald-50/50 p-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-sm font-bold text-emerald-800">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                     <UserRound className="h-4 w-4" />
                     {searchQuery}
                   </div>
@@ -188,7 +183,7 @@ export function KanbanDialogs({
                       setSelectedPersonId(null);
                       setSearchQuery('');
                     }}
-                    className="text-xs font-semibold text-slate-500 hover:text-slate-800"
+                    className="text-xs font-semibold text-muted-foreground hover:text-slate-800"
                   >
                     Change
                   </button>
@@ -202,7 +197,7 @@ export function KanbanDialogs({
                     })
                   }
                 >
-                  <SelectTrigger className="h-11 rounded-xl bg-white">
+                  <SelectTrigger>
                     <SelectValue placeholder="Assign owner" />
                   </SelectTrigger>
                   <SelectContent>
@@ -223,7 +218,6 @@ export function KanbanDialogs({
                       due_date: event.target.value,
                     })
                   }
-                  className="h-11 rounded-xl bg-white"
                 />
                 <Textarea
                   placeholder="Initial notes or next action"
@@ -233,8 +227,7 @@ export function KanbanDialogs({
                       ...cardFormData,
                       notes: event.target.value,
                     })
-                  }
-                  className="min-h-24 rounded-xl bg-white"
+                  } className="min-h-24"
                 />
               </div>
             )}
@@ -243,14 +236,12 @@ export function KanbanDialogs({
             <Button
               variant="ghost"
               onClick={() => setIsAddCardOpen(false)}
-              className="rounded-xl"
             >
               Cancel
             </Button>
             <Button
               onClick={handleAddCard}
               disabled={!selectedPersonId}
-              className="rounded-xl bg-emerald-700 font-bold hover:bg-emerald-800"
             >
               Add to workflow
             </Button>

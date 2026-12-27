@@ -75,13 +75,13 @@ function SlotFields({ slot, setSlot, rooms, bookedRoomIds = [] }: { slot: Slot; 
       </fieldset>
       <div className="grid gap-3 sm:grid-cols-3">
         <label className="space-y-1.5 text-sm font-medium">Date
-          <Input type="date" required value={slot.date} onChange={(e) => setSlot({ ...slot, date: e.target.value })} className="h-11 text-base" />
+          <Input type="date" required value={slot.date} onChange={(e) => setSlot({ ...slot, date: e.target.value })} />
         </label>
         <label className="space-y-1.5 text-sm font-medium">Start
-          <Input type="time" required step={900} value={slot.start} onChange={(e) => setSlot({ ...slot, start: e.target.value })} className="h-11 text-base" />
+          <Input type="time" required step={900} value={slot.start} onChange={(e) => setSlot({ ...slot, start: e.target.value })} />
         </label>
         <label className="space-y-1.5 text-sm font-medium">End
-          <Input type="time" required step={900} value={slot.end} onChange={(e) => setSlot({ ...slot, end: e.target.value })} className="h-11 text-base" />
+          <Input type="time" required step={900} value={slot.end} onChange={(e) => setSlot({ ...slot, end: e.target.value })} />
         </label>
       </div>
       <p className="text-xs text-muted-foreground">Times are church time. Each booking keeps the room for 30 minutes after it ends for cleanup.</p>
@@ -171,20 +171,20 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
   return (
     <>
       {canManage && (
-        <section className="workspace-panel" aria-labelledby="pending-bookings">
+        <section className="workspace-panel mb-5" aria-labelledby="pending-bookings">
           <PanelHeader title="Waiting for approval" description="These times stay blocked until you approve or decline." />
           {pending.length === 0 ? (
             <EmptyState title="Nothing to approve" description="New requests from the public booking form will appear here." />
           ) : (
             <ul className="workspace-rows" id="pending-bookings">
               {pending.map((booking) => (
-                <li key={booking.id} className="workspace-row flex-wrap">
+                <li key={booking.id} className="workspace-row max-sm:flex-col max-sm:items-stretch!">
                   <div className="workspace-row-content">
-                    <button type="button" className="workspace-row-link text-left" onClick={() => openBooking(booking)}>{booking.purpose}</button>
+                    <button type="button" className="workspace-row-link relative text-left after:absolute after:-inset-x-1 after:-inset-y-2.5" onClick={() => openBooking(booking)}>{booking.purpose}</button>
                     <p>{roomList(booking, rooms)} · {formatChurchRange(booking.start_at, booking.end_at)}</p>
                     <p>{booking.requester_name} · {booking.ministry}</p>
                   </div>
-                  <div className="flex gap-2">
+                  <div className="flex gap-2 max-sm:*:flex-1">
                     <button type="button" className="workspace-button" onClick={() => { setNote(''); setDecision({ booking, decision: 'decline' }); }}>Decline</button>
                     <button type="button" className="workspace-button" data-primary onClick={() => { setNote(''); setDecision({ booking, decision: 'approve' }); }}>Approve</button>
                   </div>
@@ -210,12 +210,12 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
         {shownRooms.length === 0 ? (
           <EmptyState title="No rooms yet" description="Add rooms in Settings → Rooms." />
         ) : (
-          <div className="overflow-x-auto">
+          <div className="overflow-x-auto rounded-b-2xl [--panel-inset:clamp(1rem,2vw,1.5rem)]" tabIndex={0} role="region" aria-label="Week calendar, scrolls sideways">
             <table className="w-full min-w-[920px] table-fixed border-collapse text-sm">
               <caption className="sr-only">Room bookings for the week, one row per room</caption>
               <thead>
                 <tr>
-                  <th scope="col" className="w-36 border-b p-2 text-left font-medium text-muted-foreground">Room</th>
+                  <th scope="col" className="sticky left-0 z-10 w-32 border-b bg-card py-2 pr-2 pl-(--panel-inset) text-left font-medium text-muted-foreground">Room</th>
                   {days.map((day) => (
                     <th key={day} scope="col" className={cn('border-b p-2 text-left font-medium', day === today ? 'text-primary' : 'text-muted-foreground')}>
                       {dayLabel.format(new Date(`${day}T00:00:00Z`))}
@@ -226,7 +226,7 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
               <tbody>
                 {shownRooms.map((room) => (
                   <tr key={room.id} className="align-top">
-                    <th scope="row" className="border-b p-2 text-left font-medium">
+                    <th scope="row" className="sticky left-0 z-10 border-b bg-card py-2 pr-2 pl-(--panel-inset) text-left font-medium">
                       {room.name}
                       {!room.is_active && <span className="block text-xs font-normal text-muted-foreground">Not bookable</span>}
                     </th>
@@ -239,14 +239,14 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
                           <div className="flex flex-col gap-1">
                             {cell.map((booking) => (
                               <button key={booking.id} type="button" onClick={() => openBooking(booking)}
-                                className={cn('rounded-md border px-2 py-1 text-left text-xs leading-snug hover:ring-2 hover:ring-primary/30',
+                                className={cn('min-h-11 rounded-lg border px-2 py-1 text-left text-xs leading-snug hover:ring-2 hover:ring-primary/30',
                                   booking.kind === 'closure' ? 'border-border bg-muted text-muted-foreground'
                                     : booking.status === 'pending' ? 'border-[var(--attention)]/30 bg-[var(--attention-bg)] text-[var(--attention)]'
                                       : booking.status === 'held' ? 'border-dashed bg-background text-muted-foreground'
                                         : 'border-primary/20 bg-primary/10 text-foreground')}>
                                 <span className="block font-medium">{timeLabel.format(new Date(booking.start_at))}–{timeLabel.format(new Date(booking.end_at))}</span>
                                 <span className="line-clamp-2">{bookingTitle(booking)}</span>
-                                {booking.status !== 'confirmed' && <span className="block text-[11px]">{STATUS_LABEL[booking.status]}</span>}
+                                {booking.status !== 'confirmed' && <span className="block text-xs">{STATUS_LABEL[booking.status]}</span>}
                               </button>
                             ))}
                           </div>
@@ -284,7 +284,7 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
 
       {/* Booking details, move and cancel */}
       <Dialog open={selected !== null} onOpenChange={(open) => !open && setSelected(null)}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           {selected && (
             <>
               <DialogHeader>
@@ -367,7 +367,7 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
 
       {/* New team booking or closure, optionally repeating */}
       <Dialog open={creating} onOpenChange={setCreating}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>Book a room</DialogTitle>
             <DialogDescription>Team bookings and closures are confirmed straight away.</DialogDescription>
@@ -393,11 +393,11 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
             <SlotFields slot={slot} setSlot={setSlot} rooms={rooms} />
             <label className="block space-y-1.5 text-sm font-medium">{details.kind === 'closure' ? 'Reason' : 'Purpose'}
               <Input required maxLength={2000} value={details.purpose} onChange={(e) => setDetails({ ...details, purpose: e.target.value })}
-                placeholder={details.kind === 'closure' ? 'Maintenance, public holiday…' : 'Worship rehearsal, cell group…'} className="h-11 text-base" />
+                placeholder={details.kind === 'closure' ? 'Maintenance, public holiday…' : 'Worship rehearsal, cell group…'} />
             </label>
             {details.kind === 'admin' && (
               <label className="block space-y-1.5 text-sm font-medium">Ministry <span className="text-muted-foreground">(optional)</span>
-                <Input maxLength={200} value={details.ministry} onChange={(e) => setDetails({ ...details, ministry: e.target.value })} className="h-11 text-base" />
+                <Input maxLength={200} value={details.ministry} onChange={(e) => setDetails({ ...details, ministry: e.target.value })} />
               </label>
             )}
             <fieldset className="space-y-2">
@@ -413,7 +413,7 @@ export function BookingsBoard({ weekStart, today, rooms, bookings, pending, canM
                     </select>
                   </label>
                   <label className="space-y-1.5 text-sm font-medium">Until
-                    <Input type="date" required value={details.until} min={slot.date} onChange={(e) => setDetails({ ...details, until: e.target.value })} className="h-11 text-base" />
+                    <Input type="date" required value={details.until} min={slot.date} onChange={(e) => setDetails({ ...details, until: e.target.value })} />
                   </label>
                   <p className="text-xs text-muted-foreground sm:col-span-2">Up to 52 dates. If any date is taken, nothing is booked and the clashes are listed.</p>
                 </div>

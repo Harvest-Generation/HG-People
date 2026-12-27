@@ -24,7 +24,7 @@ export function RegistrationFilters({
 }) {
   return (
     <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-      <div className="flex gap-1 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-1">
+      <div className="workspace-tabs mb-0!" role="group" aria-label="Filter registrations">
         {(
           [
             ['pending_review', 'Pending'],
@@ -40,14 +40,10 @@ export function RegistrationFilters({
               setFilter(value);
               setSelectedIds(new Set());
             }}
-            className={`flex shrink-0 items-center gap-2 rounded-xl px-3 py-2 text-xs font-bold transition-colors ${
-              filter === value
-                ? 'bg-emerald-50 text-emerald-800'
-                : 'text-slate-500 hover:bg-slate-50'
-            }`}
+            aria-pressed={filter === value}
           >
             {label}
-            <span className="rounded-full bg-white px-1.5 py-0.5 text-[9px] text-slate-400 ring-1 ring-slate-200">
+            <span className="ml-1.5 text-xs text-muted-foreground">
               {statusCounts[value]}
             </span>
           </button>
@@ -57,9 +53,8 @@ export function RegistrationFilters({
       {filter === 'pending_review' && selectedIds.size > 0 && (
         <Button
           onClick={handleBulkApprove}
-          className="rounded-xl bg-emerald-700 font-bold text-white hover:bg-emerald-800"
         >
-          <CheckCircle2 className="mr-2 h-4 w-4" />
+          <CheckCircle2 className="h-4 w-4" />
           Approve selected ({selectedIds.size})
         </Button>
       )}

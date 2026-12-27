@@ -93,9 +93,9 @@ export default async function EventsPage() {
                 )}
                 <div className="flex grow flex-col gap-4 p-5">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="directory-status" data-status={event.status === 'published' ? 'active' : 'inactive'}>{event.status}</span>
+                    <span className="directory-status" data-status={event.status}>{event.status}</span>
                     {event.pending_count > 0 && (
-                      canManage ? <Link href={`${eventPath}/registrations?status=pending_review`} className="workspace-attention inline-flex min-h-11 items-center hover:underline">
+                      canManage ? <Link href={`${eventPath}/registrations?status=pending_review`} className="workspace-attention relative after:absolute after:-inset-x-1 after:-inset-y-2.5 hover:underline">
                         {event.pending_count} to review
                       </Link> : <span className="workspace-attention">{event.pending_count} to review</span>
                     )}

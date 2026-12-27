@@ -5,16 +5,9 @@ import Link from 'next/link';
 import { Mail, Phone, Trash2, Users } from 'lucide-react';
 import type { ListPerson } from '@/lib/types';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { PersonStatus } from '@/components/people/PersonIdentity';
 import { Button } from '@/components/ui/button';
 import { displayIdFor } from '@/lib/display-ids';
-
-const statusStyles: Record<string, string> = {
-  active: 'bg-emerald-100 text-emerald-700 border-emerald-200',
-  visitor: 'bg-sky-100 text-sky-700 border-sky-200',
-  child: 'bg-violet-100 text-violet-700 border-violet-200',
-  inactive: 'bg-slate-100 text-slate-600 border-slate-200',
-};
 
 export function ListPeopleTable({
   people,
@@ -27,9 +20,9 @@ export function ListPeopleTable({
 }) {
   if (people.length === 0) {
     return (
-      <div className="rounded-3xl border border-dashed border-slate-300 bg-white/70 px-6 py-16 text-center">
-        <Users className="mx-auto h-8 w-8 text-slate-300" />
-        <p className="mt-4 text-sm font-semibold text-slate-600">{emptyMessage}</p>
+      <div className="workspace-panel workspace-empty">
+        <Users className="mx-auto mb-3 h-7 w-7" aria-hidden="true" />
+        <p>{emptyMessage}</p>
       </div>
     );
   }
@@ -43,10 +36,10 @@ export function ListPeopleTable({
           return (
           <article
             key={person.id}
-            className="rounded-2xl border border-slate-200 bg-white p-4"
+            className="workspace-panel relative px-4 py-3"
           >
-            <div className="flex items-start gap-3">
-              <Avatar className="h-10 w-10 border border-emerald-200">
+            <div className="flex items-center gap-3">
+              <Avatar className="h-10 w-10">
                 {person.photo_signed_url ? (
                   <img
                     src={person.photo_signed_url}
@@ -54,7 +47,7 @@ export function ListPeopleTable({
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <AvatarFallback className="bg-emerald-100 text-xs font-bold text-emerald-700">
+                  <AvatarFallback className="bg-emerald-100 text-xs font-semibold text-emerald-700">
                     {person.first_name[0]}
                     {person.last_name[0]}
                   </AvatarFallback>
@@ -63,49 +56,41 @@ export function ListPeopleTable({
               <div className="min-w-0 flex-1">
                 <Link
                   href={`/people/${personDisplayId}`}
-                  className="font-bold text-slate-900 hover:text-emerald-700"
+                  className="workspace-row-link text-foreground after:absolute after:inset-0"
                 >
                   {person.first_name} {person.last_name}
                 </Link>
-                <div className="mt-1 truncate text-xs text-slate-500">
+                <div className="mt-1 truncate text-xs text-muted-foreground">
                   {person.email || person.phone || 'No contact details'}
                 </div>
               </div>
-              <Badge
-                variant="outline"
-                className={`capitalize shadow-none ${statusStyles[person.status]}`}
-              >
-                {person.status}
-              </Badge>
-            </div>
-            {onRemove && (
-              <div className="mt-3 flex justify-end border-t border-slate-100 pt-3">
+              <PersonStatus status={person.status} />
+              {onRemove && (
                 <Button
+                  aria-label={`Remove ${person.first_name} ${person.last_name}`}
                   variant="ghost"
-                  size="sm"
-                  onClick={() => onRemove(person.id)}
-                  className="rounded-xl text-destructive hover:bg-destructive/10"
+                  size="icon"
+                  onClick={() => onRemove(person.id)} className="relative z-10 -mr-2 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                 >
-                  <Trash2 className="mr-2 h-3.5 w-3.5" />
-                  Remove
+                  <Trash2 className="h-4 w-4" />
                 </Button>
-              </div>
-            )}
+              )}
+            </div>
           </article>
           );
         })}
       </div>
 
-      <div className="hidden overflow-hidden rounded-3xl border border-slate-200/80 bg-white md:block">
+      <div className="workspace-panel hidden overflow-hidden md:block">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-slate-200 bg-slate-50/70">
-              <tr className="text-[10px] font-bold uppercase tracking-[0.13em] text-slate-400">
-                <th className="px-6 py-4">Person</th>
-                <th className="px-5 py-4">Status</th>
-                <th className="px-5 py-4">Contact</th>
-                <th className="px-5 py-4">Campus</th>
-                {onRemove && <th className="w-20 px-5 py-4" />}
+            <thead className="border-b border-border">
+              <tr className="text-[.8125rem] text-muted-foreground [&_th]:font-medium">
+                <th className="px-6 py-2.5">Person</th>
+                <th className="px-5 py-2.5">Status</th>
+                <th className="px-5 py-2.5">Contact</th>
+                <th className="px-5 py-2.5">Campus</th>
+                {onRemove && <th className="w-20 px-5 py-2.5" />}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
@@ -115,11 +100,11 @@ export function ListPeopleTable({
                 return (
                 <tr
                   key={person.id}
-                  className="group transition-colors hover:bg-emerald-50/35"
+                  className="transition-colors hover:bg-slate-50"
                 >
-                  <td className="px-6 py-4">
+                  <td className="px-6 py-3">
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-9 w-9 border border-emerald-200">
+                      <Avatar className="h-9 w-9">
                         {person.photo_signed_url ? (
                           <img
                             src={person.photo_signed_url}
@@ -127,7 +112,7 @@ export function ListPeopleTable({
                             className="h-full w-full object-cover"
                           />
                         ) : (
-                          <AvatarFallback className="bg-emerald-100 text-[10px] font-bold text-emerald-700">
+                          <AvatarFallback className="bg-emerald-100 text-xs font-semibold text-emerald-700">
                             {person.first_name[0]}
                             {person.last_name[0]}
                           </AvatarFallback>
@@ -135,22 +120,17 @@ export function ListPeopleTable({
                       </Avatar>
                       <Link
                         href={`/people/${personDisplayId}`}
-                        className="font-bold text-slate-900 hover:text-emerald-700"
+                        className="workspace-row-link inline-flex min-h-6 items-center text-foreground"
                       >
                         {person.first_name} {person.last_name}
                       </Link>
                     </div>
                   </td>
-                  <td className="px-5 py-4">
-                    <Badge
-                      variant="outline"
-                      className={`capitalize shadow-none ${statusStyles[person.status]}`}
-                    >
-                      {person.status}
-                    </Badge>
+                  <td className="px-5 py-3">
+                    <PersonStatus status={person.status} />
                   </td>
-                  <td className="px-5 py-4">
-                    <div className="space-y-1 text-xs text-slate-500">
+                  <td className="px-5 py-3">
+                    <div className="space-y-1 text-xs text-muted-foreground">
                       {person.email && (
                         <div className="flex items-center gap-1.5">
                           <Mail className="h-3 w-3" />
@@ -166,17 +146,16 @@ export function ListPeopleTable({
                       {!person.email && !person.phone && '—'}
                     </div>
                   </td>
-                  <td className="px-5 py-4 font-medium text-slate-600">
+                  <td className="px-5 py-3 font-medium text-slate-600">
                     {person.campus || '—'}
                   </td>
                   {onRemove && (
-                    <td className="px-5 py-4 text-right">
+                    <td className="px-5 py-3 text-right">
                       <Button
                         aria-label={`Remove ${person.first_name} ${person.last_name}`}
                         variant="ghost"
                         size="icon"
-                        onClick={() => onRemove(person.id)}
-                        className="rounded-xl text-slate-400 opacity-0 transition-opacity hover:bg-destructive/10 hover:text-destructive group-hover:opacity-100 focus:opacity-100"
+                        onClick={() => onRemove(person.id)} className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                       >
                         <Trash2 className="h-4 w-4" />
                       </Button>

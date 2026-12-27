@@ -1,5 +1,6 @@
+// <!-- AGENT: FRONTEND -->
 import { createServiceClient } from '@/lib/supabase/server';
-import { Topbar } from '@/components/layout/Topbar';
+import { WorkspacePage } from '@/components/workspace/Workspace';
 import { evaluateSmartList } from '@/lib/lists/evaluate';
 import { fetchAllRows } from '@/lib/supabase/fetch-all';
 import { SmartListDetail } from '@/components/lists/SmartListDetail';
@@ -44,17 +45,14 @@ export default async function ListDetailPage({ params }: { params: Promise<{ id:
     const { data: tags } = await supabase.from('tags').select('id, name, color').eq('church_id', churchId);
 
     return (
-      <>
-        <Topbar title={list.name} />
-        <div className="mx-auto max-w-[1440px] p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-          <SmartListDetail
-            list={{ ...list, filters: list.filters as SmartListFilters | null }}
-            people={people}
-            total={evalResult.total}
-            tags={tags || []}
-          />
-        </div>
-      </>
+      <WorkspacePage>
+        <SmartListDetail
+          list={{ ...list, filters: list.filters as SmartListFilters | null }}
+          people={people}
+          total={evalResult.total}
+          tags={tags || []}
+        />
+      </WorkspacePage>
     );
   } else {
     // Static list
@@ -87,12 +85,9 @@ export default async function ListDetailPage({ params }: { params: Promise<{ id:
     ];
 
     return (
-      <>
-        <Topbar title={list.name} />
-        <div className="mx-auto max-w-[1440px] p-5 animate-in fade-in-50 duration-300 sm:p-8 lg:p-10">
-          <StaticListDetail list={list} people={people} />
-        </div>
-      </>
+      <WorkspacePage>
+        <StaticListDetail list={list} people={people} />
+      </WorkspacePage>
     );
   }
 }

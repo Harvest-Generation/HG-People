@@ -53,7 +53,7 @@ export function CardsPanel({ content, forms, onChange }: CardsPanelProps) {
   };
 
   return (
-    <section aria-labelledby="cards-heading" className="space-y-3 rounded-xl border bg-card p-4">
+    <section aria-labelledby="cards-heading" className="space-y-3 workspace-panel p-4">
       <div className="flex items-center justify-between gap-2">
         <h2 id="cards-heading" className="text-base font-semibold">Cards</h2>
         <Button size="sm" variant="outline" disabled={cards.length >= 24} onClick={add}><Plus /> Add card</Button>
@@ -67,12 +67,12 @@ export function CardsPanel({ content, forms, onChange }: CardsPanelProps) {
       <ul className="space-y-2">
         {cards.map((card, index) => (
           <li key={card.id} className="rounded-lg border">
-            <div className="flex items-center gap-2 p-2">
+            <div className="flex flex-wrap items-center gap-x-1 p-2 pl-3">
               <span aria-hidden="true" className={cn('size-3 shrink-0 rounded-full border', CARD_THEME_STYLES[card.theme].swatch)} />
-              <span className={cn('min-w-0 flex-1 truncate text-sm font-medium', !card.visible && 'text-muted-foreground line-through')}>
+              <span className={cn('ml-1.5 min-w-0 flex-1 basis-[calc(100%-2rem)] truncate py-1 text-sm font-medium', !card.visible && 'text-muted-foreground line-through')}>
                 {card.title || 'Untitled card'}
               </span>
-              <Switch checked={card.visible} aria-label={`${card.visible ? 'Hide' : 'Show'} ${card.title}`}
+              <Switch className="mr-auto" checked={card.visible} aria-label={`${card.visible ? 'Hide' : 'Show'} ${card.title}`}
                 onCheckedChange={(visible) => update({ ...card, visible })} />
               <Button size="icon" variant="ghost" aria-label={`Move ${card.title} up`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp /></Button>
               <Button size="icon" variant="ghost" aria-label={`Move ${card.title} down`} disabled={index === cards.length - 1} onClick={() => move(index, 1)}><ArrowDown /></Button>

@@ -1,6 +1,7 @@
 'use client';
 
 // <!-- AGENT: FRONTEND -->
+import { PageHeader } from '@/components/workspace/Workspace';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -102,52 +103,38 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
   };
 
   return (
-    <div className="space-y-6">
-      <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-        <div>
-          <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-700">
-            Organization
-          </div>
-          <h1 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-slate-950">
-            Tags
-          </h1>
-          <p className="mt-2 max-w-2xl text-slate-500">
-            Create consistent labels for segments, ministries, and follow-up needs.
-          </p>
-        </div>
-        <Button onClick={openCreate} className="h-11 rounded-xl bg-emerald-700 px-5 font-bold hover:bg-emerald-800">
-          <Plus className="h-4 w-4" /> New tag
-        </Button>
-      </header>
+    <div>
+      <PageHeader title="Tags" description="Short labels for groups, ministries and follow-up needs."
+        actions={<Button onClick={openCreate}><Plus className="h-4 w-4" /> New tag</Button>} />
 
-      <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white">
+      <div className="workspace-panel overflow-hidden">
         <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left text-sm">
+        <table className="workspace-table">
           <caption className="sr-only">Tags and the number of people assigned to each tag</caption>
-          <thead className="bg-slate-50/50 border-b border-border text-slate-500 font-medium">
+          <thead>
             <tr>
-              <th className="px-6 py-3 w-16 text-center">Color</th>
-              <th className="px-6 py-3">Name</th>
-              <th className="px-6 py-3">Automation</th>
-              <th className="px-6 py-3">People count</th>
-              <th className="px-6 py-3 w-24 text-right">Actions</th>
+              <th className="w-16 text-center">Color</th>
+              <th>Name</th>
+              <th>Automation</th>
+              <th>People count</th>
+              <th className="w-24 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-border">
+          <tbody>
             {tags.length === 0 ? (
               <tr>
-                <td colSpan={4} className="px-6 py-8 text-center text-slate-500">
+                <td colSpan={5} className="px-6 py-8 text-center text-muted-foreground">
                   No tags created yet.
                 </td>
               </tr>
             ) : (
               tags.map(tag => (
-                <tr key={tag.id} className="hover:bg-slate-50/50 transition-colors group">
-                  <td className="px-6 py-3">
+                <tr key={tag.id}>
+                  <td data-label="Color">
                     <div className="w-4 h-4 rounded-full mx-auto shadow-sm" style={{ backgroundColor: tag.color }} />
                   </td>
-                  <td className="px-6 py-3 font-medium text-slate-900">{tag.name}</td>
-                  <td className="px-6 py-3 text-slate-500 text-xs">
+                  <td data-title className="font-medium text-foreground">{tag.name}</td>
+                  <td data-label="Automation" className="text-muted-foreground text-xs">
                     {tag.target_workflow_id 
                       ? <span className="inline-flex items-center gap-1 text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
                           {workflows.find(w => w.id === tag.target_workflow_id)?.name || 'Workflow'}
@@ -155,13 +142,13 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
                       : 'None'
                     }
                   </td>
-                  <td className="px-6 py-3 text-slate-500">{tag.people_count}</td>
-                  <td className="px-6 py-3 text-right">
-                    <div className="flex justify-end gap-1 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-                      <Button aria-label={`Edit ${tag.name}`} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-emerald-700" onClick={() => openEdit(tag)}>
+                  <td data-label="People" className="text-muted-foreground">{tag.people_count}</td>
+                  <td className="text-right">
+                    <div className="flex justify-end gap-1 ">
+                      <Button aria-label={`Edit ${tag.name}`} variant="ghost" size="icon-sm" className="text-muted-foreground hover:text-emerald-700" onClick={() => openEdit(tag)}>
                         <Edit2 className="h-4 w-4" />
                       </Button>
-                      <Button aria-label={`Delete ${tag.name}`} variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:bg-red-50 hover:text-red-700" onClick={() => handleDelete(tag.id)}>
+                      <Button aria-label={`Delete ${tag.name}`} variant="ghost" size="icon-sm" className="text-muted-foreground hover:bg-red-50 hover:text-red-700" onClick={() => handleDelete(tag.id)}>
                         <Trash2 className="h-4 w-4" />
                       </Button>
                     </div>
@@ -175,7 +162,7 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
       </div>
 
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
-        <DialogContent className="sm:max-w-sm rounded-2xl">
+        <DialogContent className="sm:max-w-sm">
           <DialogHeader>
             <DialogTitle>{editingId ? 'Edit Tag' : 'New Tag'}</DialogTitle>
           </DialogHeader>
@@ -187,8 +174,7 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
                 autoFocus
                 value={formData.name} 
                 onChange={e => setFormData({ ...formData, name: e.target.value })} 
-                placeholder="e.g. Volunteer" 
-                className="rounded-xl"
+                placeholder="e.g. Volunteer"
               />
             </div>
             
@@ -200,9 +186,10 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
                     key={color}
                     type="button"
                     onClick={() => setFormData({ ...formData, color })}
-                    className={`w-8 h-8 rounded-full shadow-sm border-2 transition-all ${formData.color === color ? 'border-slate-900 scale-110' : 'border-transparent hover:scale-105'}`}
+                    className={`size-11 rounded-full border-4 border-white transition-shadow ${formData.color === color ? 'ring-2 ring-slate-900' : 'hover:ring-2 hover:ring-slate-300'}`}
                     style={{ backgroundColor: color }}
                     aria-label={`Select color ${color}`}
+                    aria-pressed={formData.color === color}
                   />
                 ))}
               </div>
@@ -216,7 +203,7 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
                   setFormData({ ...formData, target_workflow_id: value || 'none' })
                 }
               >
-                <SelectTrigger className="h-11 w-full rounded-xl bg-white">
+                <SelectTrigger className="w-full">
                   <SelectValue placeholder="No workflow" />
                 </SelectTrigger>
                 <SelectContent>
@@ -226,15 +213,15 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
                   ))}
                 </SelectContent>
               </Select>
-              <p className="mt-1.5 text-xs text-slate-500">
+              <p className="mt-1.5 text-xs text-muted-foreground">
                 When this tag is added to a person, automatically add them to this workflow.
               </p>
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)} className="rounded-xl">Cancel</Button>
-              <Button type="submit" disabled={isSubmitting} className="rounded-xl shadow-sm">
-                {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              <Button type="button" variant="ghost" onClick={() => setIsDialogOpen(false)}>Cancel</Button>
+              <Button type="submit" disabled={isSubmitting}>
+                {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {editingId ? 'Save changes' : 'Create tag'}
               </Button>
             </DialogFooter>

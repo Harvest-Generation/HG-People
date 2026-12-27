@@ -42,7 +42,7 @@ export function SubmissionControls({ submissionId, status, assignedTo, assignabl
   };
 
   return (
-    <section aria-labelledby="followup-heading" className="grid gap-4 rounded-xl border bg-card p-5 sm:grid-cols-2">
+    <section aria-labelledby="followup-heading" className="grid gap-4 workspace-panel p-5 sm:grid-cols-2">
       <h2 id="followup-heading" className="text-base font-semibold sm:col-span-2">Follow-up</h2>
       <div className="space-y-1.5">
         <Label htmlFor="sub-status">Status</Label>

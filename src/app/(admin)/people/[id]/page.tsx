@@ -1,7 +1,7 @@
 import { getPersonById, getPersonNotes, getPersonEvents, getPersonWorkflowCards } from '@/lib/queries/person';
 import { notFound } from 'next/navigation';
 import { PersonProfile } from '@/components/people/PersonProfile';
-import { ArrowLeft, Pencil } from 'lucide-react';
+import { ChevronLeft, Pencil } from 'lucide-react';
 import { WorkspacePage } from '@/components/workspace/Workspace';
 import { formatAddedDate, PersonAvatar, PersonStatus } from '@/components/people/PersonIdentity';
 import Link from 'next/link';
@@ -38,16 +38,16 @@ export default async function PersonProfilePage({ params }: { params: Promise<{ 
 
   return (
     <WorkspacePage>
-      <Link href="/people" className="workspace-link mb-3"><ArrowLeft size={16} aria-hidden="true" /> Back to directory</Link>
+      <Link href="/people" className="workspace-back mb-1"><ChevronLeft size={18} aria-hidden="true" />People</Link>
       <header className="workspace-panel flex flex-wrap items-start gap-4 p-5 sm:p-6">
         <PersonAvatar person={person} large />
         <div className="min-w-0 flex-1 basis-40 [overflow-wrap:anywhere]">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{person.first_name} {person.last_name}</h1>
+          <h1 className="text-2xl font-semibold sm:text-3xl">{person.first_name} {person.last_name}</h1>
           <div className="mt-2 flex flex-wrap gap-1.5">
             <PersonStatus status={person.status} />
             {person.person_tags?.map(({ tag }) => tag && <span key={tag.id} className="directory-tag">{tag.name}</span>)}
           </div>
-          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-2 text-sm any-pointer-coarse:gap-y-0 any-pointer-coarse:[&>*]:inline-flex any-pointer-coarse:[&>*]:min-h-11 any-pointer-coarse:[&>*]:items-center text-muted-foreground">
             {person.email && <a href={`mailto:${person.email}`} className="text-primary underline-offset-2 hover:underline">{person.email}</a>}
             {person.phone && <a href={`tel:${person.phone}`} className="text-primary underline-offset-2 hover:underline">{person.phone}</a>}
             {person.campus && <span>{person.campus}</span>}

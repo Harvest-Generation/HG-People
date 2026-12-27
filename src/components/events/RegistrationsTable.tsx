@@ -50,19 +50,6 @@ export function RegistrationsTable({
 
   return (
     <div className="space-y-6">
-      <header>
-        <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
-          Attendees
-        </div>
-        <h1 className="mt-2 text-3xl font-bold tracking-[-0.03em] text-slate-950">
-          Registration review
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Verify submissions, approve payments, and keep the attendee list
-          accurate.
-        </p>
-      </header>
-
       <RegistrationStats counts={statusCounts} />
 
       <RegistrationFilters

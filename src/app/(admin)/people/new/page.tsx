@@ -1,8 +1,7 @@
+// <!-- AGENT: FRONTEND -->
 import { createServiceClient } from '@/lib/supabase/server';
 import { PersonForm } from '@/components/people/PersonForm';
 import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { requireTenantContext } from '@/lib/tenant-context';
 
 export const metadata = {
@@ -25,15 +24,12 @@ export default async function NewPersonPage() {
 
   return (
     <WorkspacePage>
-      <Link href="/people" className="workspace-link mb-2"><ArrowLeft size={16} aria-hidden="true" /> Back to directory</Link>
-      <PageHeader eyebrow="Directory" title="Add person" description="Manage contact details, household, tags, and other profile information." />
-      <div className="max-w-5xl">
-        <PersonForm
-          tags={tags || []}
-          fieldDefinitions={fieldDefinitions || []}
-          households={households || []}
-        />
-      </div>
+      <PageHeader back={{ href: '/people', label: 'People' }} title="Add person" />
+      <PersonForm
+        tags={tags || []}
+        fieldDefinitions={fieldDefinitions || []}
+        households={households || []}
+      />
     </WorkspacePage>
   );
 }
