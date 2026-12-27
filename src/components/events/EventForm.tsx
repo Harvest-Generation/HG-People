@@ -40,6 +40,7 @@ export function EventForm({ event, workflows, rooms, eventRooms }: EventFormProp
     setCoverFile,
     qrUrl,
     handleFileSelect,
+    handleNameChange,
     onSubmit,
     clashes,
   } = useEventForm(event, eventRooms);
@@ -65,7 +66,7 @@ export function EventForm({ event, workflows, rooms, eventRooms }: EventFormProp
             <PanelHeader title="Event details" description="What people see on the public page." />
             <div className="workspace-panel-body space-y-5">
               <Field id="event-name" label="Event name" required error={errors.name?.message}>
-                <Input {...field('name', 'event-name')} {...register('name')} placeholder="e.g. Youth Camp 2026" />
+                <Input {...field('name', 'event-name')} {...register('name', { onChange: handleNameChange })} placeholder="e.g. Youth Camp 2026" />
               </Field>
 
               <Field id="event-slug" label="Page address" required error={errors.slug?.message}>
@@ -270,7 +271,7 @@ export function EventForm({ event, workflows, rooms, eventRooms }: EventFormProp
             <PanelHeader title="Capacity and price" />
             <div className="workspace-panel-body space-y-5">
               <Field id="event-capacity" label="Capacity" error={errors.capacity?.message}>
-                <Input {...field('capacity', 'event-capacity')} type="number" inputMode="numeric" {...register('capacity', { valueAsNumber: true })} placeholder="Leave blank for unlimited" />
+                <Input {...field('capacity', 'event-capacity')} type="number" inputMode="numeric" {...register('capacity', { setValueAs: (value) => (value === '' || value === null ? null : Number(value)) })} placeholder="Leave blank for unlimited" />
               </Field>
               <Field id="event-price" label="Price (MYR)" hint="Set to 0 for a free event." error={errors.price?.message}>
                 <Input {...field('price', 'event-price')} type="number" inputMode="decimal" step="0.01" {...register('price', { valueAsNumber: true })} />

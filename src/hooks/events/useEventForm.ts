@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -86,14 +86,14 @@ export function useEventForm(event?: Event, eventRooms?: EventRooms) {
 
   const { watch, setValue } = form;
   const watchName = watch('name');
-  const watchSlug = watch('slug');
   const watchPrice = watch('price');
 
-  useEffect(() => {
-    if (!isEdit && watchName && !watchSlug) {
-      setValue('slug', slugify(watchName), { shouldValidate: true });
+  // A new event's page address follows its name until someone edits the address.
+  const handleNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (!isEdit && form.getValues('slug') === slugify(watchName)) {
+      setValue('slug', slugify(e.target.value), { shouldValidate: true });
     }
-  }, [watchName, isEdit, watchSlug, setValue]);
+  };
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>, type: 'cover' | 'qr') => {
     if (e.target.files && e.target.files[0]) {
@@ -206,6 +206,7 @@ export function useEventForm(event?: Event, eventRooms?: EventRooms) {
     qrFile,
     setQrFile,
     handleFileSelect,
+    handleNameChange,
     onSubmit,
     clashes,
   };

@@ -277,3 +277,34 @@ test('owner creates, edits, moves, and completes a person workflow card', async 
   const completedColumn = page.getByRole('region', { name: /Completed/ });
   await expect(completedColumn.getByText(`${firstName} ${lastName}`, { exact: true })).toBeVisible();
 });
+
+test('page address follows the event name, and capacity can be cleared', async ({ page }) => {
+  const event = await tenant.createEvent({ name: `Capped ${tenant.suffix}`, capacity: 40 });
+  await loginThroughUi(page, owner, /\/dashboard$/);
+
+  await page.goto('/events/new');
+  // Only responds once the form is interactive, so typing below cannot be lost.
+  await expect(async () => {
+    await page.getByRole('radio', { name: /Onsite/ }).click();
+    await expect(page.getByText('Whole church')).toBeVisible({ timeout: 500 });
+  }).toPass();
+  const name = page.getByLabel('Event name');
+  const address = page.getByLabel('Page address');
+  await name.pressSequentially('Youth Camp');
+  await expect(address).toHaveValue('youth-camp');
+  await address.fill('camp-2027');
+  await name.pressSequentially(' Two');
+  await expect(address).toHaveValue('camp-2027');
+
+  await page.goto(`/events/${event.display_id}/edit`);
+  await page.getByLabel('Event name').fill(`Renamed ${tenant.suffix}`);
+  await expect(page.getByLabel('Page address')).toHaveValue(event.slug);
+  await page.getByRole('spinbutton', { name: 'Capacity' }).fill('');
+  await page.getByRole('button', { name: 'Save changes' }).click();
+  await expect(page.getByText('Event updated successfully')).toBeVisible();
+  const saved = await requireQuery(
+    tenant.admin.from('events').select('capacity').eq('id', event.id).single(),
+    'Unable to read the saved event'
+  );
+  expect(saved.capacity).toBeNull();
+});
