@@ -19,7 +19,7 @@ export default async function NewEventPage() {
       .eq('church_id', churchId)
       .eq('is_active', true)
       .order('name'),
-    supabase.from('rooms').select('id, name').eq('church_id', churchId).eq('is_active', true).order('sort_order'),
+    supabase.from('rooms').select('id, name, is_active').eq('church_id', churchId).eq('is_active', true).order('sort_order'),
   ]);
 
   return (

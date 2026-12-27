@@ -7,6 +7,7 @@ export const CHURCH_TIME_ZONE = 'Asia/Kuala_Lumpur';
 const CHURCH_OFFSET = '+08:00';
 const DAY_MS = 86_400_000;
 export const MAX_REPEAT_OCCURRENCES = 52;
+const dateOnly = z.iso.date();
 
 export type RoomBookingKind = 'public' | 'event' | 'admin' | 'closure';
 export type RoomBookingStatus = 'held' | 'pending' | 'confirmed' | 'declined' | 'cancelled';
@@ -69,6 +70,17 @@ export function churchWeekStart(date: string): string {
   return new Date(day.getTime() - offset * DAY_MS).toISOString().slice(0, 10);
 }
 
+/** Monday of the week in a `?week=` value, or of this week when it isn't a usable date. */
+export function weekFromParam(week: unknown, today: string): string {
+  const parsed = dateOnly.safeParse(week);
+  return churchWeekStart(parsed.success && parsed.data.startsWith('20') ? parsed.data : today);
+}
+
+/** Compares instants, not text: Postgres and JS write the same moment differently. */
+export function overlapsRange(booking: { start_at: string; end_at: string }, fromIso: string, toIso: string): boolean {
+  return Date.parse(booking.start_at) < Date.parse(toIso) && Date.parse(booking.end_at) > Date.parse(fromIso);
+}
+
 export function addDays(date: string, days: number): string {
   return new Date(new Date(`${date}T00:00:00Z`).getTime() + days * DAY_MS).toISOString().slice(0, 10);
 }
@@ -92,7 +104,6 @@ export function repeatOccurrences(
 }
 
 const isoInstant = z.iso.datetime({ offset: true });
-const dateOnly = z.iso.date();
 
 const slotFields = {
   room_ids: z.array(z.uuid()).max(50).default([]),

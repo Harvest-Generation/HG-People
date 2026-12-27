@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import {
   addDays, bookingChangeSchema, churchDateTimeToIso, churchWeekStart, isoToChurchDateTime,
-  MAX_REPEAT_OCCURRENCES, repeatOccurrences, sameEventSlot, staffBookingSchema,
+  MAX_REPEAT_OCCURRENCES, overlapsRange, repeatOccurrences, sameEventSlot, staffBookingSchema, weekFromParam,
 } from '../../src/lib/rooms/shared.ts';
 
 test('church time converts to and from UTC at +08:00', () => {
@@ -15,6 +15,22 @@ test('weeks start on Monday', () => {
   assert.equal(churchWeekStart('2026-12-14'), '2026-12-14'); // Monday
   assert.equal(churchWeekStart('2026-12-20'), '2026-12-14'); // Sunday
   assert.equal(addDays('2026-12-28', 7), '2027-01-04');
+});
+
+test('an unusable week in the address falls back to this week', () => {
+  assert.equal(weekFromParam('2026-12-24', '2026-12-15'), '2026-12-21');
+  for (const week of [undefined, '', 'abc', '2026-99-99', '2026-02-30', '0000-01-01', '9999-12-31', ['2026-12-24', '2026-12-31']]) {
+    assert.equal(weekFromParam(week, '2026-12-15'), '2026-12-14');
+  }
+});
+
+test('a booking that starts at midnight shows only on its own day', () => {
+  // Postgres writes +00:00 without milliseconds, JS writes .000Z.
+  const closure = { start_at: '2026-12-23T16:00:00+00:00', end_at: '2026-12-24T10:00:00+00:00' };
+  const day = (date: string) => [churchDateTimeToIso(date, '00:00'), churchDateTimeToIso(addDays(date, 1), '00:00')] as const;
+  assert.equal(overlapsRange(closure, ...day('2026-12-23')), false);
+  assert.equal(overlapsRange(closure, ...day('2026-12-24')), true);
+  assert.equal(overlapsRange(closure, ...day('2026-12-25')), false);
 });
 
 test('weekly repeats keep the time and stop at the until date', () => {

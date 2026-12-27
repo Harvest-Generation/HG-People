@@ -5,7 +5,8 @@
 Church rooms can be booked by staff, for events, and by the public. People keeps the
 calendar, blocks double bookings in the database, and pushes confirmed bookings and
 events one way to a shared Google Calendar. Decided with the product owner on
-14 Dec 2026. Schema: migration `060_room_booking.sql`.
+14 Dec 2026. Schema: migrations `060_room_booking.sql` and `061_room_booking_fixes.sql`,
+applied together before the app is deployed.
 
 ## Rooms
 
@@ -14,6 +15,10 @@ events one way to a shared Google Calendar. Decided with the product owner on
   keeps its history but can't be booked.
 - **Whole church** isn't a room. It means "every active room": booking it blocks all of
   them, and it fails if any one is taken. Booking a single room never blocks the others.
+  A room added or reactivated later joins the upcoming Whole church bookings; it can't be
+  reactivated while it has its own booking at the same time as one.
+- A booking keeps a room that is deactivated later. To change that booking's time or
+  rooms, untick the deactivated room first.
 
 ## Rules
 

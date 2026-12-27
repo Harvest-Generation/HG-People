@@ -25,6 +25,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (error?.code === '23505') {
       return NextResponse.json({ error: 'A room with that name already exists' }, { status: 409 });
     }
+    // Reactivating a room that is booked during a Whole church booking; the trigger names the date.
+    if (error?.code === '23P01') return NextResponse.json({ error: error.message }, { status: 409 });
     if (error) throw error;
     if (!data) return NextResponse.json({ error: 'Room not found' }, { status: 404 });
 

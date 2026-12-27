@@ -2,7 +2,7 @@
 import { PageHeader, WorkspacePage } from '@/components/workspace/Workspace';
 import { BookingsBoard } from '@/components/rooms/BookingsBoard';
 import { loadBookingsBetween, loadPendingBookings } from '@/lib/rooms/server';
-import { addDays, churchDateTimeToIso, churchWeekStart, isoToChurchDateTime, type Room, type RoomBookingView } from '@/lib/rooms/shared';
+import { addDays, churchDateTimeToIso, isoToChurchDateTime, weekFromParam, type Room, type RoomBookingView } from '@/lib/rooms/shared';
 import { createServiceClient } from '@/lib/supabase/server';
 import { requireTenantContext } from '@/lib/tenant-context';
 
@@ -12,12 +12,12 @@ function withoutContact(booking: RoomBookingView): RoomBookingView {
   return { ...booking, requester_email: null, requester_phone: null };
 }
 
-export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ week?: string }> }) {
+export default async function BookingsPage({ searchParams }: { searchParams: Promise<{ week?: string | string[] }> }) {
   const { churchId, role, isPlatformAdmin } = await requireTenantContext();
   const canManage = isPlatformAdmin || role === 'owner' || role === 'admin';
   const { week } = await searchParams;
   const today = isoToChurchDateTime(new Date().toISOString()).date;
-  const weekStart = churchWeekStart(week && /^\d{4}-\d{2}-\d{2}$/.test(week) ? week : today);
+  const weekStart = weekFromParam(week, today);
 
   const [roomsRes, bookings, pending] = await Promise.all([
     createServiceClient().from('rooms').select('id, name, description, sort_order, is_active')

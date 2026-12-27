@@ -348,6 +348,9 @@ gap. Public holds last 15 minutes. All writes go through the service-only RPCs
 `create_room_booking` and `change_room_booking_slot`. Events gain `venue_type`
 (onsite/offsite); onsite events own one confirmed booking. Confirmed bookings and
 published events carry one-way Google Calendar sync state (`google_sync_needed`).
+Migration 061 adds `create_room_booking_series` (all dates or none), makes bookings of
+one church queue on an advisory lock instead of deadlocking, and adds rooms that are
+created or reactivated to upcoming Whole church bookings.
 
 ---
 
