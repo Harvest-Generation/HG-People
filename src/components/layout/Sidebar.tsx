@@ -5,7 +5,7 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  CalendarDays, ChevronLeft, ChevronRight, Code2, GitBranch, LayoutDashboard,
+  CalendarDays, ChevronLeft, ChevronRight, Code2, DoorOpen, GitBranch, LayoutDashboard,
   LayoutList, LogOut, Menu, MoreHorizontal, Network, Settings, Users, X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ const primaryNav = [
   { label: 'Follow-ups', href: '/workflows', icon: GitBranch },
   { label: 'Events', href: '/events', icon: CalendarDays },
   { label: 'Lists', href: '/lists', icon: LayoutList },
+  { label: 'Rooms', href: '/bookings', icon: DoorOpen },
 ];
 
 const administrationNav = [

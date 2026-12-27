@@ -318,6 +318,7 @@ export interface Event {
   description: string | null;
   cover_image_url: string | null;
   location: string | null;
+  venue_type: 'onsite' | 'offsite' | null;
   start_at: string;
   end_at: string | null;
   capacity: number | null;
