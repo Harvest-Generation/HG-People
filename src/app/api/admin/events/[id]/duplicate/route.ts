@@ -51,6 +51,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     delete eventPayload.display_id;
     delete eventPayload.created_at;
     delete eventPayload.updated_at;
+    // The copy gets its own Google event and books no rooms until it is saved with some.
+    delete eventPayload.google_event_id;
+    delete eventPayload.google_synced_at;
+    delete eventPayload.google_sync_error;
+    delete eventPayload.google_sync_needed;
     eventPayload.slug = newSlug;
     eventPayload.name = `${original.name} (Copy)`;
     eventPayload.status = 'draft';
