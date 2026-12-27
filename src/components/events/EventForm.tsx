@@ -87,9 +87,9 @@ export function EventForm({ event, workflows, rooms, eventRooms }: EventFormProp
                   <TabsContent value="write">
                     <Textarea id="event-description" {...register('description')} className="min-h-48 resize-y" placeholder="Describe the event..." />
                   </TabsContent>
-                  <TabsContent value="preview" className="prose prose-sm min-h-48 max-w-none rounded-xl bg-muted px-4 py-3">
+                  <TabsContent value="preview" className="min-h-48 rounded-xl bg-muted px-4 py-3">
                     {watchDescription ? (
-                      <div
+                      <div className="hg-prose"
                         dangerouslySetInnerHTML={{
                           __html: renderSafeMarkdown(watchDescription),
                         }}

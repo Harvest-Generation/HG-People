@@ -1,4 +1,6 @@
 // <!-- AGENT: FRONTEND -->
+import { PublicHeader } from '@/components/landing/PublicHeader';
+import { cn } from '@/lib/utils';
 import { redirect } from 'next/navigation';
 import { createClient, createServiceClient } from '@/lib/supabase/server';
 import { createPeoplePhotoSignedUrl } from '@/lib/people/photos';
@@ -27,16 +29,18 @@ export default async function PortalPage() {
   if (!links?.length) redirect('/claim-pending');
 
   return (
-    <main className="min-h-screen bg-[#f5f7f3] p-5 sm:p-10">
+    <>
+    <PublicHeader />
+    <main className="px-4 py-8 sm:px-10 sm:py-12">
       <div className="mx-auto max-w-3xl space-y-6">
         <header>
-          <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+          <div className="text-sm font-medium text-primary">
             Member portal
           </div>
-          <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-950">
+          <h1 className="mt-1.5 text-[2rem] font-semibold tracking-[-0.026em] sm:text-4xl">
             Your profile
           </h1>
-          <p className="mt-2 text-slate-500">
+          <p className="mt-2 text-muted-foreground">
             This account can access only the church profile linked to your verified email.
           </p>
         </header>
@@ -49,13 +53,13 @@ export default async function PortalPage() {
           return (
             <section
               key={link.id}
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8"
+              className="rounded-3xl bg-white p-5 sm:p-8 shadow-(--surface-shadow)"
             >
-              <div className="text-xs font-bold uppercase tracking-wider text-emerald-700">
+              <div className="text-sm font-medium text-primary">
                 {church?.name || 'Your church'}
               </div>
               <div className="mt-3 flex items-center gap-4">
-                <div className="grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-emerald-950 text-lg font-bold text-white">
+                <div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-accent text-lg font-medium text-accent-foreground">
                   {signedPhoto?.signedUrl && person ? (
                     <img
                       src={signedPhoto.signedUrl}
@@ -69,22 +73,22 @@ export default async function PortalPage() {
                     </>
                   )}
                 </div>
-                <h2 className="text-2xl font-bold text-slate-950">
+                <h2 className="text-2xl font-semibold text-foreground">
                   {person?.first_name} {person?.last_name}
                 </h2>
               </div>
-              <dl className="mt-6 grid gap-5 sm:grid-cols-2">
+              <dl className="mt-6 grid gap-x-8 gap-y-4 border-t pt-5 sm:grid-cols-2">
                 {[
                   ['Email', person?.email],
                   ['Phone', person?.phone],
                   ['Campus', person?.campus],
                   ['Status', person?.status],
                 ].map(([label, value]) => (
-                  <div key={label} className="rounded-2xl bg-slate-50 p-4">
-                    <dt className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                  <div key={label}>
+                    <dt className="text-sm text-muted-foreground">
                       {label}
                     </dt>
-                    <dd className="mt-2 font-semibold capitalize text-slate-800">
+                    <dd className={cn('mt-0.5 font-medium [overflow-wrap:anywhere]', label === 'Status' && 'capitalize')}>
                       {value || 'Not provided'}
                     </dd>
                   </div>
@@ -95,5 +99,6 @@ export default async function PortalPage() {
         }))}
       </div>
     </main>
+    </>
   );
 }

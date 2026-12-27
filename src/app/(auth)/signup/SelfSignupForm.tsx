@@ -51,19 +51,19 @@ export function SelfSignupForm() {
   };
 
   return (
-    <Card className="w-full max-w-md rounded-3xl border-slate-200/80 bg-white shadow-[0_24px_70px_-38px_rgba(15,23,42,0.45)]">
-      <CardHeader className="space-y-2 px-7 pt-8 sm:px-9">
-        <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+    <Card className="w-full max-w-md rounded-2xl border-slate-200 bg-white">
+      <CardHeader className="space-y-2 px-5 pt-6 sm:px-9 sm:pt-8">
+        <div className="text-xs font-semibold text-emerald-700">
           Profile access
         </div>
-        <CardTitle className="text-3xl font-bold tracking-[-0.035em]">
+        <CardTitle className="text-[1.75rem] font-semibold tracking-[-0.024em]">
           Create your account
         </CardTitle>
         <CardDescription>
           Use the same email your church has on your imported profile.
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-7 pb-8 sm:px-9">
+      <CardContent className="px-5 pb-6 sm:px-9 sm:pb-8">
         {message ? (
           <div className="space-y-5 text-center">
             <p className="rounded-2xl bg-emerald-50 p-4 text-sm leading-6 text-emerald-800">
@@ -84,7 +84,6 @@ export function SelfSignupForm() {
                 onChange={(event) => setEmail(event.target.value)}
                 required
                 autoComplete="email"
-                className="h-11 rounded-xl"
               />
             </div>
             <div className="space-y-2">
@@ -97,7 +96,6 @@ export function SelfSignupForm() {
                 required
                 minLength={8}
                 autoComplete="new-password"
-                className="h-11 rounded-xl"
               />
             </div>
             <div className="space-y-2">
@@ -110,18 +108,16 @@ export function SelfSignupForm() {
                 required
                 minLength={8}
                 autoComplete="new-password"
-                className="h-11 rounded-xl"
               />
             </div>
             {error && <p className="text-center text-sm font-medium text-destructive">{error}</p>}
             <Button
               type="submit"
-              disabled={isLoading}
-              className="h-11 w-full rounded-xl bg-emerald-700 font-bold hover:bg-emerald-800"
+              disabled={isLoading} className="w-full"
             >
               {isLoading ? 'Creating account…' : 'Create account'}
             </Button>
-            <p className="text-center text-xs leading-5 text-slate-500">
+            <p className="text-center text-xs leading-5 text-muted-foreground">
               Staff and church owners should use their private invitation link.
             </p>
           </form>

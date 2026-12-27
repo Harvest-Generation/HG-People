@@ -17,12 +17,12 @@ interface HgLinkFormPageProps {
 
 export function HgLinkFormPage({ title, description, definition, options, backHref, submitPath, preview = false }: HgLinkFormPageProps) {
   return (
-    <div className={cn(bricolage.variable, inter.variable, 'min-h-full bg-[#fdf6ef] font-[family-name:var(--font-hg-body)] text-[#3a3a3a]')}>
+    <div className={cn(bricolage.variable, inter.variable, preview ? 'min-h-full' : 'min-h-dvh', 'bg-[#fdf6ef] font-[family-name:var(--font-hg-body)] text-[#3a3a3a]')}>
       <main id="hg-link-main" className="mx-auto w-[min(100%-2rem,43rem)] py-4 sm:py-10">
         {preview ? (
-          <span className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-wide">← HG Link</span>
+          <span className="inline-flex min-h-11 items-center text-sm font-semibold">← HG Link</span>
         ) : (
-          <Link href={backHref} className="inline-flex min-h-11 items-center text-sm font-semibold uppercase tracking-wide underline-offset-4 hover:underline">
+          <Link href={backHref} className="inline-flex min-h-11 items-center text-sm font-semibold underline-offset-4 hover:underline">
             ← HG Link
           </Link>
         )}

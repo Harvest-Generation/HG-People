@@ -131,25 +131,24 @@ export function PlatformAdminManager({
   };
 
   return (
-    <div className="min-h-screen bg-[#f5f7f3]">
-      <div className="mx-auto max-w-6xl space-y-8 p-5 sm:p-8 lg:p-10">
+    <div className="min-h-dvh">
+      <div className="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-8 sm:py-12">
         <header className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
           <div>
-            <div className="text-xs font-bold uppercase tracking-[0.17em] text-emerald-700">
+            <div className="text-sm font-medium text-primary">
               Platform administration
             </div>
-            <h1 className="mt-2 text-4xl font-bold tracking-tight text-slate-950">
+            <h1 className="mt-1.5 text-[2rem] font-semibold tracking-[-0.026em] sm:text-4xl">
               Churches
             </h1>
-            <p className="mt-2 text-slate-500">
+            <p className="mt-2 text-muted-foreground">
               Create tenants, assign owners, and enter a church administration workspace.
             </p>
           </div>
           <Button
             onClick={() => setCreateOpen(true)}
-            className="h-11 rounded-xl bg-emerald-700 px-5 font-bold hover:bg-emerald-800"
           >
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             Add church
           </Button>
         </header>
@@ -158,34 +157,32 @@ export function PlatformAdminManager({
           {churches.map((church) => (
             <article
               key={church.id}
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
+              className="min-w-0 rounded-3xl bg-white p-5 shadow-(--surface-shadow) sm:p-6"
             >
               <div className="flex items-start gap-4">
-                <div className="grid h-12 w-12 place-items-center rounded-2xl bg-emerald-100 text-emerald-700">
+                <div className="grid size-11 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700">
                   <Building2 className="h-5 w-5" />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h2 className="truncate text-xl font-bold text-slate-950">{church.name}</h2>
-                  <p className="mt-1 text-sm text-slate-500">/{church.slug}</p>
-                  <p className="mt-3 text-xs font-semibold text-slate-400">
+                  <h2 className="truncate text-xl font-semibold text-foreground">{church.name}</h2>
+                  <p className="mt-1 text-sm break-all text-muted-foreground">/{church.slug}</p>
+                  <p className="mt-3 text-xs font-semibold text-muted-foreground">
                     {church.ownerCount} {church.ownerCount === 1 ? 'owner' : 'owners'}
                   </p>
                 </div>
               </div>
-              <div className="mt-6 flex flex-wrap gap-2 border-t border-slate-100 pt-4">
+              <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-4">
                 <Button
                   variant="outline"
                   onClick={() => setOwnerChurch(church)}
-                  className="rounded-xl"
                 >
-                  <UserRoundPlus className="mr-2 h-4 w-4" />
+                  <UserRoundPlus className="h-4 w-4" />
                   Invite owner
                 </Button>
                 <Button
                   onClick={() => manageChurch(church.id)}
-                  className="rounded-xl bg-emerald-700 hover:bg-emerald-800"
                 >
-                  <Settings2 className="mr-2 h-4 w-4" />
+                  <Settings2 className="h-4 w-4" />
                   Manage
                 </Button>
               </div>
@@ -195,7 +192,7 @@ export function PlatformAdminManager({
       </div>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-        <DialogContent className="rounded-3xl sm:max-w-lg">
+        <DialogContent className="sm:max-w-lg">
           <form
             className="contents"
             onSubmit={(event) => {
@@ -204,7 +201,7 @@ export function PlatformAdminManager({
             }}
           >
             <DialogHeader>
-              <DialogTitle className="text-2xl font-bold">Create church</DialogTitle>
+              <DialogTitle>Create church</DialogTitle>
             </DialogHeader>
             <div className="space-y-4 py-3">
               <div>
@@ -226,8 +223,6 @@ export function PlatformAdminManager({
                     }
                   }}
                   placeholder="Harvest Generation Church"
-                  className="h-11 rounded-xl"
-                  autoFocus
                   required
                 />
               </div>
@@ -240,22 +235,20 @@ export function PlatformAdminManager({
                   value={slug}
                   onChange={(event) => setSlug(event.target.value.toLowerCase())}
                   placeholder="harvest-generation"
-                  className="h-11 rounded-xl"
                   pattern="[a-z0-9]+(?:-[a-z0-9]+)*"
                   required
                 />
               </div>
             </div>
             <DialogFooter>
-              <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)} disabled={saving} className="rounded-xl">
+              <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)} disabled={saving}>
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving || !name.trim() || !slug.trim()}
-                className="rounded-xl bg-emerald-700"
               >
-                {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Create
               </Button>
             </DialogFooter>
@@ -265,7 +258,7 @@ export function PlatformAdminManager({
 
       {ownerChurch && (
         <Dialog open onOpenChange={(open) => !open && closeOwnerDialog()}>
-          <DialogContent className="rounded-3xl sm:max-w-lg">
+          <DialogContent className="sm:max-w-lg">
             <form
               className="contents"
               onSubmit={(event) => {
@@ -274,7 +267,7 @@ export function PlatformAdminManager({
               }}
             >
               <DialogHeader>
-                <DialogTitle className="text-2xl font-bold">
+                <DialogTitle>
                   Invite owner to {ownerChurch.name}
                 </DialogTitle>
               </DialogHeader>
@@ -291,9 +284,7 @@ export function PlatformAdminManager({
                   value={ownerEmail}
                   onChange={(event) => setOwnerEmail(event.target.value)}
                   placeholder="owner@example.com"
-                  className="h-11 rounded-xl"
                   autoComplete="email"
-                  autoFocus
                   required
                 />
               </div>
@@ -303,16 +294,14 @@ export function PlatformAdminManager({
                   variant="ghost"
                   onClick={closeOwnerDialog}
                   disabled={saving}
-                  className="rounded-xl"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
                   disabled={saving || !ownerEmail.trim()}
-                  className="rounded-xl bg-emerald-700"
                 >
-                  {saving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                   Send owner invitation
                 </Button>
               </DialogFooter>

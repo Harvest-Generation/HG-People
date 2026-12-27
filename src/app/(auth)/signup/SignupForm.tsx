@@ -89,19 +89,19 @@ export function SignupForm({
   };
 
   return (
-    <Card className="w-full max-w-xl rounded-3xl border-slate-200/80 bg-white shadow-[0_24px_70px_-38px_rgba(15,23,42,0.45)]">
-      <CardHeader className="space-y-2 px-7 pt-8 text-left sm:px-9">
-        <div className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+    <Card className="w-full max-w-xl rounded-2xl border-slate-200 bg-white">
+      <CardHeader className="space-y-2 px-5 pt-6 sm:px-9 sm:pt-8 text-left">
+        <div className="text-xs font-semibold text-emerald-700">
           You&apos;re invited
         </div>
-        <CardTitle className="text-3xl font-bold tracking-[-0.035em] text-slate-950">
+        <CardTitle className="text-[1.75rem] font-semibold tracking-[-0.024em] text-foreground">
           Join {churchName}
         </CardTitle>
         <CardDescription className="text-muted-foreground text-base">
           Create your account and tell us a little about yourself.
         </CardDescription>
       </CardHeader>
-      <CardContent className="px-7 pb-8 sm:px-9">
+      <CardContent className="px-5 pb-6 sm:px-9 sm:pb-8">
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
@@ -114,8 +114,7 @@ export function SignupForm({
                 onChange={(event) => setFirstName(event.target.value)}
                 required
                 maxLength={100}
-                autoComplete="given-name"
-                className="h-11 w-full rounded-xl"
+                autoComplete="given-name" className="w-full"
               />
             </div>
             <div className="space-y-2">
@@ -128,8 +127,7 @@ export function SignupForm({
                 onChange={(event) => setLastName(event.target.value)}
                 required
                 maxLength={100}
-                autoComplete="family-name"
-                className="h-11 w-full rounded-xl"
+                autoComplete="family-name" className="w-full"
               />
             </div>
           </div>
@@ -141,14 +139,13 @@ export function SignupForm({
               id="email"
               type="email"
               value={email}
-              readOnly
-              className="h-11 w-full rounded-xl bg-slate-50"
+              readOnly className="w-full"
             />
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="phone" className="text-foreground font-medium">
-                Phone <span className="font-normal text-slate-400">(optional)</span>
+                Phone <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input
                 id="phone"
@@ -156,13 +153,12 @@ export function SignupForm({
                 value={phone}
                 onChange={(event) => setPhone(event.target.value)}
                 maxLength={50}
-                autoComplete="tel"
-                className="h-11 w-full rounded-xl"
+                autoComplete="tel" className="w-full"
               />
             </div>
             <div className="space-y-2">
               <Label htmlFor="birthdate" className="text-foreground font-medium">
-                Birthdate <span className="font-normal text-slate-400">(optional)</span>
+                Birthdate <span className="font-normal text-muted-foreground">(optional)</span>
               </Label>
               <Input
                 id="birthdate"
@@ -170,14 +166,13 @@ export function SignupForm({
                 value={birthdate}
                 onChange={(event) => setBirthdate(event.target.value)}
                 max={new Date().toISOString().slice(0, 10)}
-                autoComplete="bday"
-                className="h-11 w-full rounded-xl"
+                autoComplete="bday" className="w-full"
               />
             </div>
           </div>
           <div className="space-y-2">
             <Label htmlFor="gender" className="text-foreground font-medium">
-              Gender <span className="font-normal text-slate-400">(optional)</span>
+              Gender <span className="font-normal text-muted-foreground">(optional)</span>
             </Label>
             <Select
               value={gender}
@@ -191,7 +186,7 @@ export function SignupForm({
                 )
               }
             >
-              <SelectTrigger id="gender" className="h-11 w-full rounded-xl">
+              <SelectTrigger id="gender" className="w-full">
                 <SelectValue placeholder="Select gender" />
               </SelectTrigger>
               <SelectContent>
@@ -215,8 +210,7 @@ export function SignupForm({
               onChange={(event) => setPassword(event.target.value)}
               required
               minLength={8}
-              autoComplete="new-password"
-              className="h-11 w-full rounded-xl"
+              autoComplete="new-password" className="w-full"
             />
           </div>
           <div className="space-y-2">
@@ -233,8 +227,7 @@ export function SignupForm({
               onChange={(event) => setConfirmPassword(event.target.value)}
               required
               minLength={8}
-              autoComplete="new-password"
-              className="h-11 w-full rounded-xl"
+              autoComplete="new-password" className="w-full"
             />
           </div>
 
@@ -250,8 +243,7 @@ export function SignupForm({
           )}
 
           <Button
-            type="submit"
-            className="h-11 w-full rounded-xl bg-emerald-700 font-bold text-white shadow-sm hover:bg-emerald-800"
+            type="submit" className="w-full"
             disabled={
               isLoading ||
               !firstName.trim() ||

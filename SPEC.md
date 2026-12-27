@@ -307,6 +307,8 @@ Tailwind's `slate` and `emerald` scales are retuned to this palette, so those cl
 
 **Layout.** Every admin page is a `WorkspacePage` with a `PageHeader` (use `back` for the page one level up) followed by `workspace-panel` sections with a `PanelHeader`. Form controls sit in a `Field`, which ties the label, hint and error to the control. Long forms end in a `workspace-savebar`. Section tabs are a row of pills (`workspace-tabs`).
 
+**Public pages.** The landing page, guide, event, connect form, portal and status pages share one frosted `PublicHeader`. Text written as Markdown uses `hg-prose`. HG Link keeps its own warm palette and fonts, because each church chooses its accent and card colours; it shares the same focus, press and 44px rules.
+
 **Phones.** The main sections live in a floating pill at the bottom, with the current one in its own tinted pill; everything else is behind More. Buttons, search and the save bar are pill-shaped, dialogs open as a sheet from the bottom edge, wide tables become cards or scroll inside their panel, and text fields are 16px so the page does not zoom.
 
 **Motion.** Presses respond on pointer-down (`hg-press`). Popups, dialogs and sheets are transitions on `--ease-spring`, so they can be reversed half way, and they leave the way they came in: menus grow from their trigger, the profile preview slides from the right edge, and dialogs rise from the bottom edge on phones. No bounce, and nothing loops except loading states.

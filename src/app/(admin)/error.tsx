@@ -12,8 +12,8 @@ export default function AdminError({
 }) {
   return (
     <div className="grid min-h-[60vh] place-items-center p-6">
-      <section className="w-full max-w-lg rounded-2xl bg-white p-8 text-center shadow-(--surface-shadow)">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-100 text-amber-700">
+      <section className="w-full max-w-lg rounded-3xl bg-white px-6 py-10 text-center shadow-(--surface-shadow)">
+        <div className="mx-auto grid size-12 place-items-center rounded-full bg-amber-100 text-amber-700">
           <AlertTriangle className="h-6 w-6" />
         </div>
         <h1 className="mt-5 text-2xl font-semibold text-foreground">

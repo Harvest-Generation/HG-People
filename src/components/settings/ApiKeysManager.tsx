@@ -209,7 +209,7 @@ export function ApiKeysManager({ initialKeys }: { initialKeys: ApiKeySummary[] }
             <div className="py-2 space-y-4">
               <div>
                 <label htmlFor="api-key-name" className="text-sm font-medium mb-1 block">Name</label>
-                <Input id="api-key-name" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="e.g. Shepherd LMS" autoFocus />
+                <Input id="api-key-name" value={formData.name} onChange={e => setFormData({ ...formData, name: e.target.value })} placeholder="e.g. Shepherd LMS" />
               </div>
               <div>
                 <label htmlFor="api-key-description" className="text-sm font-medium mb-1 block">Description (optional)</label>

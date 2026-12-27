@@ -27,7 +27,7 @@ export function HgLinkHome({ content, formHref, preview = false, compact = false
   const heroImageUrl = content.heroImageUrl && normalizeSafeExternalUrl(content.heroImageUrl);
 
   return (
-    <div className={cn(bricolage.variable, inter.variable, 'min-h-full bg-[#fdf6ef] font-[family-name:var(--font-hg-body)] text-[#3a3a3a]')}>
+    <div className={cn(bricolage.variable, inter.variable, preview ? 'min-h-full' : 'min-h-dvh', 'bg-[#fdf6ef] font-[family-name:var(--font-hg-body)] text-[#3a3a3a]')}>
       <main id="hg-link-main" className={cn('mx-auto w-[min(100%-2rem,64rem)] py-4 sm:py-8', !compact && 'sm:w-[min(100%-5rem,64rem)]')}>
         <header className={cn('relative isolate flex min-h-44 items-center overflow-hidden rounded-3xl p-6 text-[#fdf6ef] sm:min-h-60 sm:p-12', accent.banner)}>
           <span aria-hidden="true" className={cn('absolute -right-[11%] -top-[58%] -z-10 h-[135%] w-1/2 rounded-full', accent.circleA)} />
@@ -80,7 +80,7 @@ function CardLink({ card, accentDark, preview, formHref }: { card: HgLinkCard; a
     'flex min-h-[4.75rem] items-center rounded-[1.15rem] p-4 no-underline sm:min-h-26 sm:p-5',
     card.theme === 'navy' ? accentDark : theme.card,
     theme.text,
-    !preview && 'transition-shadow hover:shadow-[0_6px_14px_#3a3a3a20] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#344f66]'
+    !preview && 'hg-press hover:shadow-[0_6px_14px_#3a3a3a20] focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-[#344f66]'
   );
 
   const body = (

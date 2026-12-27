@@ -318,7 +318,7 @@ html:has(.workspace-dialog[open]), body:has(.workspace-dialog[open]) { overflow:
   .workspace-tabs button { padding-inline: .5rem; font-size: .8125rem; }
   /* Buttons, tabs and search follow the same pill shape on a phone. */
   :is(.workspace-button, .workspace-link, .directory-search, .workspace-savebar),
-  .people-workspace [data-slot="button"], .workspace-page .directory-toolbar select { border-radius: 99px; }
+  .workspace-page .directory-toolbar select { border-radius: 99px; }
 }
 
 /* The bar's title and edge appear only once the page's own title has scrolled away. */

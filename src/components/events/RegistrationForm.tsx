@@ -125,17 +125,17 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
 
   if (step === 3) {
     return (
-      <div className="py-8 text-center animate-in zoom-in-95 duration-500">
-        <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
+      <div className="py-8 text-center hg-rise">
+        <div className="mx-auto mb-5 flex size-14 items-center justify-center rounded-full bg-emerald-100">
           <CheckCircle2 className="h-8 w-8 text-emerald-600" />
         </div>
-        <h3 className="mb-2 text-xl font-bold text-slate-950">Registration submitted</h3>
+        <h3 className="mb-2 text-xl font-semibold text-foreground">Registration submitted</h3>
         <p className="mb-6 text-sm leading-6 text-slate-600">
           {isFree 
             ? `We've received your registration for ${event.name}. You will receive a confirmation email shortly.`
             : `We've received your registration for ${event.name}. Our team will verify your payment shortly — you'll get a confirmation email once approved.`}
         </p>
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 font-mono text-sm text-slate-500">
+        <div className="rounded-xl border border-border bg-slate-50 p-3 font-mono text-sm text-muted-foreground">
           Ref: {referenceNumber}
         </div>
       </div>
@@ -143,7 +143,7 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
   }
 
   return (
-    <div className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div>
       {!isFree && (
         <div className="mb-6 flex items-center gap-2">
           {[
@@ -151,10 +151,10 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
             ['2', 'Payment'],
           ].map(([number, label], index) => (
             <div key={number} className="flex flex-1 items-center gap-2">
-              <div className={`grid h-7 w-7 place-items-center rounded-full text-[10px] font-bold ${step >= Number(number) ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-400'}`}>
+              <div className={`grid h-7 w-7 place-items-center rounded-full text-xs font-semibold ${step >= Number(number) ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-muted-foreground'}`}>
                 {number}
               </div>
-              <span className={`text-xs font-semibold ${step >= Number(number) ? 'text-slate-700' : 'text-slate-400'}`}>
+              <span className={`text-xs font-semibold ${step >= Number(number) ? 'text-slate-700' : 'text-muted-foreground'}`}>
                 {label}
               </span>
               {index === 0 && <div className="ml-auto h-px flex-1 bg-slate-200" />}
@@ -175,9 +175,8 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
                   aria-invalid={!!errors.first_name}
                   aria-describedby={errors.first_name ? 'registration-first-name-error' : undefined}
                   {...register('first_name')}
-                  className="rounded-xl"
                 />
-                {errors.first_name && <p id="registration-first-name-error" role="alert" className="text-xs text-red-500 mt-1">{errors.first_name.message}</p>}
+                {errors.first_name && <p id="registration-first-name-error" role="alert" className="text-xs text-destructive mt-1">{errors.first_name.message}</p>}
               </div>
               <div>
                 <label htmlFor="registration-last-name" className="text-sm font-medium mb-1 block">Last Name</label>
@@ -187,9 +186,8 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
                   aria-invalid={!!errors.last_name}
                   aria-describedby={errors.last_name ? 'registration-last-name-error' : undefined}
                   {...register('last_name')}
-                  className="rounded-xl"
                 />
-                {errors.last_name && <p id="registration-last-name-error" role="alert" className="text-xs text-red-500 mt-1">{errors.last_name.message}</p>}
+                {errors.last_name && <p id="registration-last-name-error" role="alert" className="text-xs text-destructive mt-1">{errors.last_name.message}</p>}
               </div>
             </div>
             
@@ -202,9 +200,8 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? 'registration-email-error' : undefined}
                 {...register('email')}
-                className="rounded-xl"
               />
-              {errors.email && <p id="registration-email-error" role="alert" className="text-xs text-red-500 mt-1">{errors.email.message}</p>}
+              {errors.email && <p id="registration-email-error" role="alert" className="text-xs text-destructive mt-1">{errors.email.message}</p>}
             </div>
             
             <div>
@@ -216,9 +213,8 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
                 aria-invalid={!!errors.phone}
                 aria-describedby={errors.phone ? 'registration-phone-error' : undefined}
                 {...register('phone')}
-                className="rounded-xl"
               />
-              {errors.phone && <p id="registration-phone-error" role="alert" className="text-xs text-red-500 mt-1">{errors.phone.message}</p>}
+              {errors.phone && <p id="registration-phone-error" role="alert" className="text-xs text-destructive mt-1">{errors.phone.message}</p>}
             </div>
 
             <div>
@@ -230,97 +226,95 @@ export function RegistrationForm({ event, spotsRemaining }: RegistrationFormProp
                 max={spotsRemaining !== null ? Math.max(spotsRemaining - 1, 0) : 20} 
                 {...register('additional_guest_count', { valueAsNumber: true })} 
                 aria-invalid={!!errors.additional_guest_count}
-                aria-describedby="registration-guests-help"
-                className="rounded-xl" 
+                aria-describedby="registration-guests-help" 
               />
-              <p id="registration-guests-help" className="mt-1 text-xs text-slate-500">{totalAttending} total attending including you.</p>
-              {errors.additional_guest_count && <p role="alert" className="text-xs text-red-500 mt-1">{errors.additional_guest_count.message}</p>}
+              <p id="registration-guests-help" className="mt-1 text-xs text-muted-foreground">{totalAttending} total attending including you.</p>
+              {errors.additional_guest_count && <p role="alert" className="text-xs text-destructive mt-1">{errors.additional_guest_count.message}</p>}
             </div>
 
             {!isFree && (
               <div className="mt-5 flex items-center justify-between rounded-xl bg-slate-50 p-4 font-medium">
-                <span className="text-sm text-slate-500">Total amount</span>
-                <span className="text-xl font-bold text-slate-950">RM {amountDue.toFixed(2)}</span>
+                <span className="text-sm text-muted-foreground">Total amount</span>
+                <span className="text-xl font-semibold text-foreground">RM {amountDue.toFixed(2)}</span>
               </div>
             )}
 
-            <Button type="submit" aria-busy={isSubmitting} className="mt-4 h-11 w-full rounded-xl bg-emerald-700 text-base font-bold hover:bg-emerald-800" disabled={isSubmitting}>
-              {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
+            <Button type="submit" aria-busy={isSubmitting} className="mt-4 w-full" disabled={isSubmitting}>
+              {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
               {isFree ? 'Register' : 'Continue to Payment'}
             </Button>
           </>
         )}
 
         {step === 2 && !isFree && (
-          <div className="space-y-6 animate-in slide-in-from-right-4 duration-300">
+          <div className="space-y-6 hg-rise">
             <button 
               type="button" 
               onClick={() => setStep(1)} 
-              className="flex items-center text-sm text-slate-500 hover:text-slate-900 mb-2"
+              className="-ml-1 mb-0 inline-flex min-h-11 items-center pr-3 text-sm font-medium text-primary hover:underline"
             >
               <ArrowLeft className="h-4 w-4 mr-1" /> Back
             </button>
 
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-center">
-              <p className="text-sm text-amber-800 font-medium mb-1">Please pay</p>
-              <p className="text-2xl font-bold text-amber-900">RM {amountDue.toFixed(2)}</p>
+            <div className="rounded-2xl bg-accent p-5 text-center">
+              <p className="mb-1 text-sm text-accent-foreground">Please pay</p>
+              <p className="font-heading text-3xl font-semibold tracking-[-0.024em] text-accent-foreground">RM {amountDue.toFixed(2)}</p>
             </div>
 
             {event.payment_qr_url ? (
               <div className="text-center">
-                <img src={event.payment_qr_url} alt="Payment QR" className="mx-auto max-w-[220px] rounded-2xl border border-slate-200 shadow-sm" />
+                <img src={event.payment_qr_url} alt="Payment QR" className="mx-auto max-w-[220px] rounded-2xl border border-border shadow-sm" />
               </div>
             ) : event.payment_link ? (
-              <Button type="button" variant="outline" className="w-full rounded-xl h-11" onClick={() => window.open(event.payment_link!, '_blank')}>
+              <Button type="button" variant="outline" className="w-full" onClick={() => window.open(event.payment_link!, '_blank')}>
                 Open Payment Link <ExternalLink className="h-4 w-4 ml-2" />
               </Button>
             ) : null}
 
             {event.payment_instructions && (
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-6 text-slate-600">
+              <div className="rounded-xl border border-border bg-slate-50 p-4 text-sm leading-6 text-slate-600">
                 {event.payment_instructions}
               </div>
             )}
 
             <div className="border-t border-border pt-4">
               <label htmlFor="registration-payment-proof" className="text-sm font-medium mb-2 block">Upload Payment Proof</label>
-              <div className="group relative aspect-video w-full overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 transition-colors hover:bg-slate-100">
+              <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-muted transition-colors focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-ring hover:bg-accent">
                 {proofPreviewUrl ? (
                   <>
                     <img src={proofPreviewUrl} alt="Proof" className="w-full h-full object-contain" />
-                    <label className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 flex items-center justify-center cursor-pointer transition-opacity">
-                      <span className="text-white font-medium text-sm">Replace</span>
-                      <input id="registration-payment-proof" type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />
+                    <label className="absolute inset-0 flex cursor-pointer items-end justify-end p-3">
+                      <span className="rounded-full bg-white px-3 py-1.5 text-sm font-medium shadow-md">Replace</span>
+                      <input id="registration-payment-proof" type="file" accept="image/*" className="sr-only" onChange={handleFileSelect} />
                     </label>
                   </>
                 ) : (
-                  <label className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer text-slate-500 hover:text-slate-700">
+                  <label className="absolute inset-0 flex flex-col items-center justify-center cursor-pointer text-muted-foreground hover:text-slate-700">
                     <Upload className="h-8 w-8 mb-2 opacity-70" />
                     <span className="text-sm font-medium">Upload Screenshot</span>
-                    <input id="registration-payment-proof" type="file" accept="image/*" className="hidden" onChange={handleFileSelect} />
+                    <input id="registration-payment-proof" type="file" accept="image/*" className="sr-only" onChange={handleFileSelect} />
                   </label>
                 )}
               </div>
             </div>
 
-            <div className="flex items-center space-x-2 pt-2">
+            <div className="flex min-h-11 items-center gap-3">
               <Checkbox 
                 id="paid" 
                 checked={watchPaid} 
                 onCheckedChange={(checked: boolean) => setValue('paid_checkbox', checked)} 
               />
-              <label htmlFor="paid" className="text-sm font-medium leading-none cursor-pointer">
+              <label htmlFor="paid" className="flex min-h-11 flex-1 cursor-pointer items-center text-sm font-medium">
                 I confirm I have made this payment
               </label>
             </div>
 
             <Button
               type="submit" 
-              aria-busy={isSubmitting}
-              className="h-11 w-full rounded-xl bg-emerald-700 text-base font-bold hover:bg-emerald-800"
+              aria-busy={isSubmitting} className="w-full"
               disabled={!proofFile || !watchPaid || isSubmitting}
             >
-              {isSubmitting ? <Loader2 className="mr-2 h-5 w-5 animate-spin" /> : null}
+              {isSubmitting ? <Loader2 className="h-5 w-5 animate-spin" /> : null}
               Submit Registration
             </Button>
           </div>

@@ -171,7 +171,6 @@ export function TagsManager({ initialTags, workflows }: { initialTags: TagData[]
               <label htmlFor="tag-name" className="text-sm font-medium mb-1.5 block">Name</label>
               <Input 
                 id="tag-name"
-                autoFocus
                 value={formData.name} 
                 onChange={e => setFormData({ ...formData, name: e.target.value })} 
                 placeholder="e.g. Volunteer"
