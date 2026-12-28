@@ -59,10 +59,10 @@ function SidebarContents({ account, collapsed = false, close }: {
         <Link key={href} href={href} onNavigate={close}
           aria-current={active ? 'page' : undefined}
           title={collapsed ? label : undefined}
-          className={cn('flex min-h-11 items-center gap-3 rounded-[10px] px-3 transition-colors',
-            active ? 'bg-accent text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground',
+          className={cn('hg-press flex min-h-10 items-center gap-3 rounded-xl px-3 any-pointer-coarse:min-h-11',
+            !active && 'text-slate-700 hover:bg-muted hover:text-foreground',
             collapsed && 'justify-center px-0')}>
-          <Icon size={18} aria-hidden="true" className="shrink-0" />
+          <Icon size={18} aria-hidden="true" className={cn('shrink-0', active ? 'text-primary' : 'text-muted-foreground')} />
           <span className={collapsed ? 'sr-only' : undefined}>{label}</span>
         </Link>
       );
@@ -74,10 +74,10 @@ function SidebarContents({ account, collapsed = false, close }: {
       <div className={cn('flex min-h-20 shrink-0 items-center gap-2 px-4', collapsed && 'justify-center px-0')}>
         <Link href="/dashboard" onNavigate={close} className="flex min-w-0 items-center gap-3 rounded-md" aria-label="Harvest Generation People">
           {collapsed
-            ? <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accent text-sm font-medium">HG</span>
-            : <Brand dark className="[&>span:first-child]:text-[15px] [&>span:last-child]:text-[13px] xl:[&>span:first-child]:text-base" />}
+            ? <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary text-sm font-semibold text-white">HG</span>
+            : <Brand className="[&>span:first-child]:text-[15px] [&>span:last-child]:text-[13px] xl:[&>span:first-child]:text-base" />}
         </Link>
-        {close && <button type="button" aria-label="Close navigation" className="workspace-button workspace-icon-button ml-auto size-11 p-0" onClick={close}><X size={18} /></button>}
+        {close && <button type="button" aria-label="Close navigation" className="workspace-link workspace-icon-button ml-auto size-11 p-0" onClick={close}><X size={18} /></button>}
       </div>
       <nav aria-label="Main navigation" className="min-h-0 flex-1 overflow-y-auto px-3 py-3">
         <p className={collapsed ? 'sr-only' : 'mb-2 px-3 text-xs text-muted-foreground'}>Workspace</p>
@@ -91,7 +91,7 @@ function SidebarContents({ account, collapsed = false, close }: {
       </nav>
       <div className={cn('flex shrink-0 items-center gap-2 border-t p-3', collapsed && 'flex-col')}>
         {!collapsed && <>
-          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-accent text-xs font-medium text-primary">{userEmail[0]?.toUpperCase()}</span>
+          <span aria-hidden="true" className="grid size-8 shrink-0 place-items-center rounded-full bg-primary text-xs font-semibold text-white">{userEmail[0]?.toUpperCase()}</span>
           <div className="min-w-0 flex-1">
             <p title={userEmail} className="truncate text-xs font-medium">{userEmail}</p>
             <p className="mt-0.5 text-xs text-muted-foreground">Church workspace</p>
@@ -126,16 +126,17 @@ export function WorkspaceTopbar(account: Account) {
     pathname === href || pathname.startsWith(`${href}/`));
   const close = () => dialog.current?.close();
   return (
-    <header className="flex min-h-16 items-center gap-3 border-b bg-card px-[var(--workspace-gutter)] md:min-h-[4.75rem]">
-      <button type="button" className="workspace-button workspace-icon-button workspace-mobile-menu size-11" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
-        <Menu size={18} />
-      </button>
-      <span className="hidden text-xs text-muted-foreground md:inline">Workspace <span aria-hidden="true" className="ms-2">/</span></span>
-      <span className="text-[15px] font-medium">{section?.label ?? 'People'}</span>
-      <nav aria-label="Quick navigation" className="workspace-tabbar">
+    <>
+      <header className="workspace-topbar hg-chrome">
+        <button type="button" aria-label="Open navigation" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
+          <Menu size={22} />
+        </button>
+        <span className="font-heading text-base font-semibold">{section?.label ?? 'People'}</span>
+      </header>
+      <nav aria-label="Quick navigation" className="workspace-tabbar hg-chrome">
         {primaryNav.slice(0, 4).map(({ label, href, icon: Icon }) => (
           <Link key={href} href={href} aria-current={section?.href === href ? 'page' : undefined}>
-            <Icon size={22} strokeWidth={1.8} aria-hidden="true" />{label}
+            <Icon size={22} strokeWidth={section?.href === href ? 2.2 : 1.8} aria-hidden="true" />{label}
           </Link>
         ))}
         <button type="button" aria-haspopup="dialog" onClick={() => dialog.current?.showModal()}>
@@ -148,6 +149,6 @@ export function WorkspaceTopbar(account: Account) {
           <SidebarContents account={account} close={close} />
         </div>
       </dialog>
-    </header>
+    </>
   );
 }

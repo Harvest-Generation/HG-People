@@ -81,7 +81,7 @@ export default async function PeoplePage({
 
   return (
     <WorkspacePage>
-      <PageHeader eyebrow="Directory" title="People"
+      <PageHeader title="People"
         description="Find members and visitors, and take the next step in caring for them."
         actions={canManage && <>
           <Link href="/people/duplicates" className="workspace-link">Review duplicates</Link>

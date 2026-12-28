@@ -13,7 +13,7 @@ export function AdminShell({ children, userEmail, role, isPlatformAdmin }: {
   return (
     <AdminPermissionsProvider role={role} isPlatformAdmin={isPlatformAdmin}>
       <div className="people-workspace flex min-h-dvh min-w-0">
-        <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-md focus:bg-white focus:p-3">
+        <a href="#workspace-main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50 focus:rounded-xl focus:bg-card focus:shadow-lg focus:p-3">
           Skip to content
         </a>
         <Sidebar {...account} />

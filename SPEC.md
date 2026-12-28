@@ -277,6 +277,44 @@ or cross-tenant reference is rejected as a whole with HTTP `400`.
 
 ---
 
+## Design Language
+
+Calm, clear and physical. Content comes first, the chrome steps back, and there is one brand green. All values live in `src/app/globals.css`; admin layout classes (`workspace-*`, `directory-*`) live in `src/app/(admin)/workspace.css`. Change a token there rather than overriding it on a page.
+
+**Palette**
+
+| Role | Token | Value |
+| --- | --- | --- |
+| Page | `--background` | `#f3f6f2` |
+| Surface | `--card` | `#ffffff` |
+| Text | `--foreground` | `#0f1f17` |
+| Secondary text | `--muted-foreground` | `#55635b` |
+| Brand / primary action | `--primary` | `#047857` (hover `#065f46`) |
+| Brand tint | `--accent` | `#def1e7` |
+| Hairline | `--border` | `#dfe5df` |
+| Field edge (3:1 on white) | `--input` | `#87948c` |
+| Needs attention | `--attention` on `--attention-bg` | `#9a3412` on `#fff3e6` |
+| Destructive | `--destructive` | `#b42318` |
+| Sidebar | `--sidebar` | `#e8ede7` |
+
+Tailwind's `slate` and `emerald` scales are retuned to this palette, so those classes stay on brand. `slate-400` is the lightest step allowed for text. The app has a light theme only.
+
+**Typography.** Headings, the wordmark and large numbers use Outfit (`font-heading`). Body text uses the device's own font (`font-sans`). Page titles are 28–34px semibold, panel titles 18px semibold, body 14–16px, and nothing is smaller than 12px. Tracking tightens as text grows; it is built into the `text-*` sizes, so do not add `tracking-*`. Labels are sentence case, never all capitals.
+
+**Radius.** Controls 12px (`rounded-xl`), panels 16px (`rounded-2xl`), dialogs and sheets 20px (`rounded-3xl`), status pills fully round.
+
+**Depth.** Panels rest on the page with `--surface-shadow`, not a border. Bars that content scrolls under use `hg-chrome` (frosted). Do not stack one frosted surface on another.
+
+**Layout.** Every admin page is a `WorkspacePage` with a `PageHeader` (use `back` for the page one level up) followed by `workspace-panel` sections with a `PanelHeader`. Form controls sit in a `Field`, which ties the label, hint and error to the control. Long forms end in a `workspace-savebar`. Section tabs are a row of pills (`workspace-tabs`).
+
+**Phones.** The main sections live in a floating pill at the bottom, with the current one in its own tinted pill; everything else is behind More. Buttons, search and the save bar are pill-shaped, dialogs open as a sheet from the bottom edge, wide tables become cards or scroll inside their panel, and text fields are 16px so the page does not zoom.
+
+**Motion.** Presses respond on pointer-down (`hg-press`). Popups, dialogs and sheets are transitions on `--ease-spring`, so they can be reversed half way, and they leave the way they came in: menus grow from their trigger, the profile preview slides from the right edge, and dialogs rise from the bottom edge on phones. No bounce, and nothing loops except loading states.
+
+**Accessibility.** One focus ring for every control (2px `--ring`, 2px offset). Touch devices get targets of at least 44px. Text meets 4.5:1. `prefers-reduced-motion` keeps fades and drops movement; `prefers-reduced-transparency` and `prefers-contrast` make the frosted bars solid.
+
+---
+
 ## HG Link
 
 <!-- AGENT: ARCHITECT -->

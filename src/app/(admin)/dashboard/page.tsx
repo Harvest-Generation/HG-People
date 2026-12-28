@@ -181,7 +181,7 @@ export default async function DashboardPage() {
 
   return (
     <WorkspacePage>
-      <header className="workspace-page-header !mb-5">
+      <header className="workspace-page-header">
         <div className="min-w-0">
           <p className="workspace-eyebrow">{today}</p>
           <h1>{greeting}</h1>
@@ -189,10 +189,10 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <nav aria-label="Quick actions" className="mb-5 flex flex-wrap gap-3">
+      <nav aria-label="Quick actions" className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {quickActions.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} className="hg-lift flex min-h-14 flex-[1_1_10rem] items-center gap-3 rounded-xl border bg-card px-4 text-[15px] font-medium hover:border-[#b7dcc8]">
-            <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground"><Icon size={18} aria-hidden="true" /></span>
+          <Link key={href} href={href} className="workspace-panel hg-lift hg-press flex min-h-14 items-center gap-3 px-3 py-2.5 text-[0.9375rem] leading-tight font-medium sm:px-4">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-accent text-accent-foreground"><Icon size={18} aria-hidden="true" /></span>
             {label}
           </Link>
         ))}
